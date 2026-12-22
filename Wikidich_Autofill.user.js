@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Wikidich Autofill (Library)
 // @namespace    http://tampermonkey.net/
-// @version      0.3.9.6
+// @version      0.3.9.7
 // @description  Lấy thông tin từ web Trung (Fanqie/JJWXC/PO18/Ihuaben/Qidian/Qimao/Gongzicp/Hai Tang Longma), dịch và tự tick/điền form nhúng truyện trên wikicv.org.
 // @author       QuocBao
 // ==/UserScript==
@@ -11,7 +11,7 @@
     let instance = null;
 
     const APP_PREFIX = 'WDA_';
-    const AUTOFILL_WIKIDICH_VERSION = '0.3.9.6';
+    const AUTOFILL_WIKIDICH_VERSION = '0.3.9.7';
     const SERVER_URL = 'https://dichngay.com/translate/text';
     const MAX_CHARS = 4500;
     const TRANSLATE_TIMEOUT_MS = 45000;
@@ -1506,9 +1506,16 @@
         );
         const classText = D.queryText(doc, ['[itemprop="genre"]']);
         const statusHint = D.queryText(doc, ['[itemprop="updataStatus"]']);
-        const smallReadText = D.queryText(doc, ['.smallreadbody']);
-        const tagsMatch = smallReadText.match(/内容标签[:：]\s*([\s\S]*?)(?:搜索关键字|一句话简介|立意|$)/);
-        const tagsText = tagsMatch ? tagsMatch[1].replace(/\s+/g, ',') : '';
+        // Recent onebook pages put metadata in a separate .smallreadbody after #novelintro.
+        const blocks = Array.from(doc.querySelectorAll('.smallreadbody'));
+        const metadata = blocks.map((block) => T.htmlToText(block.innerHTML)).join('\n');
+        const readLine = (pattern) => T.safeText(metadata.match(pattern)?.[1]);
+        const tagLinks = blocks.flatMap((block) => Array.from(block.querySelectorAll('a[href*="bq="]'),
+            (link) => T.safeText(link.textContent))).filter(Boolean);
+        const tagsText = tagLinks.length ? tagLinks.join(',')
+            : readLine(/内容标签[：:][ \t]*(.*?)(?=搜索关键字|主角[：:]|一句话简介|立意|$)/m).replace(/\s+/g, ',');
+        const novelIntroShort = readLine(/一句话简介[：:][ \t]*(.*?)(?=立意[：:]|$)/m);
+        const novelIdea = readLine(/立意[：:][ \t]*(.*)/m);
         const protagonistMatch = metaKeywords.match(/主角[:：]([^┃|]+)/);
         const costarMatch = metaKeywords.match(/配角[:：]([^┃|]+)/);
         const otherMatch = metaKeywords.match(/其它[:：]([^|]+)/);
@@ -1517,6 +1524,8 @@
             authorName: author,
             novelIntro: intro,
             novelTags: tagsText,
+            novelIntroShort,
+            novelIdea,
             novelClass: classText,
             novelCover: coverUrl,
             originalCover: coverUrl,
@@ -1565,7 +1574,7 @@
         });
     }
 
-    function fetchJjwxcData(bookId, apiMode = JJWXC_API_MODE_NEW) {
+    function fetchJjwxcApiData(bookId, apiMode) {
         const mode = normalizeJjwxcApiMode(apiMode) || JJWXC_API_MODE_NEW;
         const isOldMode = mode === JJWXC_API_MODE_OLD;
         const apiUrl = isOldMode
@@ -1589,29 +1598,56 @@
                         return;
                     }
                     let parsed = res.response;
-                    if (!parsed && res.responseText) {
-                        try { parsed = JSON.parse(res.responseText); } catch { parsed = null; }
+                    if (!parsed || typeof parsed === 'string') {
+                        try { parsed = JSON.parse(parsed || res.responseText); } catch { parsed = null; }
                     }
-                    if (!parsed) {
-                        reject(new Error(`JJWXC API ${isOldMode ? 'cũ' : 'mới'} không có dữ liệu.`));
+                    if (!isUsableJjwxcData(parsed)) {
+                        reject(new Error('JJWXC API thiếu tên truyện/tác giả.'));
                         return;
                     }
-                    if (isUsableJjwxcData(parsed)) {
-                        resolve(parsed);
-                        return;
-                    }
-                    fetchJjwxcHtmlData(bookId).then(resolve).catch(() => {
-                        reject(new Error(`JJWXC API ${isOldMode ? 'cũ' : 'mới'} thiếu tên truyện/tác giả.`));
-                    });
+                    resolve(parsed);
                 },
-                onerror(err) {
-                    fetchJjwxcHtmlData(bookId).then(resolve).catch(() => reject(err));
-                },
-                ontimeout() {
-                    fetchJjwxcHtmlData(bookId).then(resolve).catch(() => reject(new Error(`JJWXC API ${isOldMode ? 'cũ' : 'mới'} timeout`)));
-                },
+                onerror: reject,
+                ontimeout: () => reject(new Error('JJWXC API timeout')),
             });
         });
+    }
+
+    function splitJjwxcIntro(raw) {
+        const fields = {
+            novelTags: T.safeText(raw.novelTags) || T.safeText(raw.tags),
+            novelIntroShort: T.safeText(raw.novelIntroShort) || T.safeText(raw.novelintroshort),
+            novelIdea: T.safeText(raw.novelIdea),
+        };
+        const keys = { '内容标签': 'novelTags', '一句话简介': 'novelIntroShort', '立意': 'novelIdea' };
+        // The app can append 立意: to the synopsis instead of returning a separate field.
+        const intro = T.htmlToText(raw.novelIntro).replace(/^[ \t　]*(内容标签|一句话简介|立意)[：:](.*)$/gm,
+            (_, label, value) => {
+                if (!fields[keys[label]]) fields[keys[label]] = value.trim();
+                return '';
+            }).trim();
+        return { ...fields, intro };
+    }
+
+    async function fetchJjwxcData(bookId, apiMode = JJWXC_API_MODE_NEW) {
+        let data;
+        try {
+            data = await fetchJjwxcApiData(bookId, apiMode);
+        } catch (apiError) {
+            return fetchJjwxcHtmlData(bookId).catch(() => { throw apiError; });
+        }
+        const { intro, ...fields } = splitJjwxcIntro(data);
+        const missing = Object.keys(fields).filter((key) => !fields[key]);
+        if (!intro) missing.push('novelIntro');
+        if (missing.length) {
+            // Keep usable app data (including the cover and status) if onebook is unavailable.
+            const web = await fetchJjwxcHtmlData(bookId).catch(() => null);
+            if (web) {
+                Object.assign(data, fields);
+                for (const key of missing) data[key] = web[key];
+            }
+        }
+        return data;
     }
 
     function fetchPo18Data(bookId) {
@@ -2218,22 +2254,18 @@
     function normalizeJjwxcData(raw) {
         const titleCn = T.safeText(raw.novelName);
         const authorCn = T.safeText(raw.authorName);
-        const introText = T.htmlToText(raw.novelIntro || '');
-        const tagsRaw = T.safeText(raw.novelTags);
-        const tagsLine = tagsRaw ? `内容标签：${tagsRaw}` : '';
+        const { intro, novelTags, novelIntroShort, novelIdea } = splitJjwxcIntro(raw);
         const rel = describeCharacterRelationsJJWXC(raw);
-        const relLines = [rel.protagonist, rel.costar].filter(Boolean);
-        const otherText = T.safeText(raw.other);
-        const introShortRaw = T.safeText(raw.novelIntroShort);
-        const introShort = introShortRaw ? `一句话简介：${introShortRaw}` : '';
         const descCn = [
-            introText,
-            tagsLine,
-            ...relLines,
-            otherText,
-            introShort,
+            intro,
+            novelTags && `内容标签：${novelTags}`,
+            rel.protagonist,
+            rel.costar,
+            T.safeText(raw.other),
+            novelIntroShort && `一句话简介：${novelIntroShort}`,
+            novelIdea && `立意：${novelIdea}`,
         ].filter(Boolean).join('\n');
-        const tags = T.parseTagList(raw.novelTags);
+        const tags = T.parseTagList(novelTags);
         const categories = T.parseTagList(raw.novelClass);
         const statusHint = T.safeText(raw.novelStep || raw.novelStatus || raw.isFinished || raw.novelComplete);
         const extraKeywords = T.parseTagList(raw.novelType || raw.novelTypeName || '');
@@ -3855,6 +3887,9 @@
     // ================================================
 
 const CHANGELOG_CONTENT = `
+<h2>✨ Phiên bản 0.3.9.7</h2>
+<p>Bổ sung các dòng 内容标签, 一句话简介 và 立意 từ trang truyện khi API Tấn Giang thiếu dữ liệu.</p>
+
 <h2><span style="color:#673ab7; font-size: 1.2em;">✨ Phiên bản 0.3.9.6</span></h2>
 <ul style="list-style-type: none; padding-left: 0;">
     <li>➡️ <b>Đổi tên miền:</b> Từ wikicv.net sang wikicv.org</li>
