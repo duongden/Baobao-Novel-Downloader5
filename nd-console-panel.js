@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name        nd-console-panel
-// @version     1.0.4
+// @version     1.0.5
 // @include     *
 // ==/UserScript==
 /* eslint-env browser */
@@ -121,6 +121,8 @@
             '<div class="nd-console-list" data-role="list"></div>'
         ].join('');
         panel.addEventListener('click', handlePanelClick);
+        window.NDNovelDownloaderUI?.localizeTemplate?.(panel);
+        panel.addEventListener('nd-language-change', render);
         root.appendChild(panel);
         render();
         return panel;
@@ -140,7 +142,7 @@
     function flashButton(button, text) {
         if (!button) return;
         const oldText = button.textContent;
-        button.textContent = text;
+        button.textContent = window.NDNovelDownloaderUI?.ndText?.(text) ?? text;
         window.setTimeout(() => {
             button.textContent = oldText;
         }, 1000);
@@ -428,17 +430,18 @@
         if (!root) return;
         const panel = root.querySelector(`#${PANEL_ID}`);
         if (!panel) return;
+        const t = window.NDNovelDownloaderUI?.ndText || ((text) => text);
         const state = panel.querySelector('[data-role="state"]');
         if (state) {
             state.textContent = enabled
                 ? `${entries.length}/${MAX_ENTRIES}`
-                : `đang tắt · ${entries.length}/${MAX_ENTRIES}`;
+                : `${t('đang tắt')} · ${entries.length}/${MAX_ENTRIES}`;
         }
         const list = panel.querySelector('[data-role="list"]');
         if (!list) return;
         const wasNearBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 24;
         if (!entries.length) {
-            list.innerHTML = '<div class="nd-console-empty">Chưa có log.</div>';
+            list.innerHTML = `<div class="nd-console-empty">${t('Chưa có log.')}</div>`;
         } else {
             list.innerHTML = entries.map((entry) => [
                 `<div class="nd-console-entry" data-type="${entry.type}">`,

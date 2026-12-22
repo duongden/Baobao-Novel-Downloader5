@@ -2,7 +2,7 @@
 // ==UserScript==
 // @name        novelDownloaderVietSub
 // @description Menu Download Novel hoặc nhấp đúp vào cạnh trái của trang để hiển thị bảng điều khiển
-// @version     3.5.448.24
+// @version     3.5.448.25
 // @author      dodying | BaoBao
 // @namespace   https://github.com/BaoBao666888/Novel-Downloader5
 // @supportURL  https://github.com/BaoBao666888/Novel-Downloader5/issues
@@ -11,11 +11,11 @@
 // @updateURL   https://raw.githubusercontent.com/BaoBao666888/Novel-Downloader5/main/novelDownloaderVietSub.user.js
 // @require     https://cdnjs.cloudflare.com/ajax/libs/jquery/3.1.0/jquery.js
 
-// @require     https://raw.githubusercontent.com/BaoBao666888/Novel-Downloader5/main/download-vietnamese.js?v=1.3.3
-// @require     https://raw.githubusercontent.com/BaoBao666888/Novel-Downloader5/main/nd-console-panel.js?v=1.0.4
-// @require     https://raw.githubusercontent.com/BaoBao666888/Novel-Downloader5/main/nd-download-manager.js?v=1.0.9
-// @require     https://raw.githubusercontent.com/BaoBao666888/Novel-Downloader5/main/nd-file-save.js?v=1.0.0
-// @require     https://raw.githubusercontent.com/BaoBao666888/Novel-Downloader5/main/tools/nd-rule-editor/nd-rule-editor.js?v=1.1.0
+// @require     https://raw.githubusercontent.com/BaoBao666888/Novel-Downloader5/main/download-vietnamese.js?v=1.3.4
+// @require     https://raw.githubusercontent.com/BaoBao666888/Novel-Downloader5/main/nd-console-panel.js?v=1.0.5
+// @require     https://raw.githubusercontent.com/BaoBao666888/Novel-Downloader5/main/nd-download-manager.js?v=1.0.10
+// @require     https://raw.githubusercontent.com/BaoBao666888/Novel-Downloader5/main/nd-file-save.js?v=1.0.1
+// @require     https://raw.githubusercontent.com/BaoBao666888/Novel-Downloader5/main/tools/nd-rule-editor/nd-rule-editor.js?v=1.1.1
 
 // @require     https://raw.githubusercontent.com/BaoBao666888/Novel-Downloader5/main/chs2cht.js
 // @require     https://cdnjs.cloudflare.com/ajax/libs/jszip/3.0.0/jszip.min.js
@@ -146,7 +146,7 @@ function decryptDES(encrypted, key, iv) {
     const ND_LAUNCHER_POSITION_KEY = 'ND_LAUNCHER_POSITION';
     const ND_DEBUG_BRIDGE_CLIENT_URL = 'http://127.0.0.1:17888/nd-debug-bridge.js?v=1.3.0';
     const ND_RULE_EDITOR_CLIENT_URL = 'http://127.0.0.1:17888/nd-rule-editor.js';
-    const ND_RULE_EDITOR_REMOTE_URL = 'https://raw.githubusercontent.com/BaoBao666888/Novel-Downloader5/main/tools/nd-rule-editor/nd-rule-editor.js?v=1.1.0';
+    const ND_RULE_EDITOR_REMOTE_URL = 'https://raw.githubusercontent.com/BaoBao666888/Novel-Downloader5/main/tools/nd-rule-editor/nd-rule-editor.js?v=1.1.1';
     const ND_SUPPORTED_SITES_REMOTE_URL = 'https://raw.githubusercontent.com/BaoBao666888/Novel-Downloader5/main/src/rules/supported-sites.json?v=1';
     const ND_SUPPORTED_SITES_CACHE_KEY = 'ND_SUPPORTED_SITES_CACHE_V1';
     function getNovelDownloaderUIRoot(create = false) {
@@ -212,7 +212,7 @@ function decryptDES(encrypted, key, iv) {
     // ============================================================================
 
     function getNovelDownloaderScriptVersion() {
-        return GM_info && GM_info.script && GM_info.script.version ? GM_info.script.version : '3.5.448.21';
+        return GM_info && GM_info.script && GM_info.script.version ? GM_info.script.version : '3.5.448.25';
     }
 
     function docList(items) {
@@ -220,8 +220,23 @@ function decryptDES(encrypted, key, iv) {
     }
 
     function getNovelDownloaderGuideHtml() {
+        if (uiLanguage === 'en') return docList([
+            'Open Novel Downloader from the floating button, the userscript menu or by double-clicking the left edge.',
+            'Check the book details, select chapters (for example 1-25, 35, 50), and double-click a chapter to preview it. Batch URLs override the range.',
+            'Under Show, change the interface language or turn off the synopsis for TXT and ZIP. Text conversion is separate. EPUB keeps the synopsis.',
+            'Choose TXT, ZIP or EPUB to download. In the download manager, resume unfinished books, view history or change the floating button settings.',
+            'Use Request a rule to draft a GitHub issue. Remove private data before submitting it.'
+        ]);
+        if (uiLanguage === 'zh') return docList([
+            '通过悬浮按钮、脚本菜单或双击页面左边缘打开下载面板。',
+            '检查书籍信息，选择章节（例如 1-25, 35, 50），双击章节可预览。批量下载的网址优先于章节范围。',
+            '展开更多设置可切换界面语言，或取消在 TXT 和 ZIP 中包含简介。文字转换单独设置。EPUB 保留简介。',
+            '选择 TXT、ZIP 或 EPUB 开始下载。在下载管理器中可继续未完成的任务、查看历史或设置悬浮按钮。',
+            '使用“申请规则”填写 GitHub 问题草稿，提交前请移除隐私信息。'
+        ]);
         return [
             '<h3>Luồng thao tác cơ bản</h3>',
+            '<p>Trong phần <b>Hiển thị</b>, chọn ngôn ngữ giao diện hoặc để tự động theo trình duyệt. Bỏ chọn <b>Kèm văn án trong TXT và ZIP</b> để bỏ phần giới thiệu khi xuất hai định dạng này. EPUB vẫn giữ văn án.</p>',
             docList([
                 'Mở UI bằng nút nổi <b>Novel Downloader</b>, menu Tampermonkey <b>Download Novel</b>, hoặc nhấp đúp cạnh trái trang.',
                 'Chọn <b>Tải xuống - TXT</b>, <b>Tải xuống - ZIP</b> hoặc <b>Tải xuống - EPUB</b> để bắt đầu tải. Khi chọn EPUB, script sẽ hỏi dùng EPUB 2 hay EPUB 3.',
@@ -285,8 +300,16 @@ function decryptDES(encrypted, key, iv) {
     }
 
     function getNovelDownloaderChangelogHtml() {
+        const changes = {
+            vi: 'Sửa lỗi trang mục lục trống trên xsw.tw (#43). Thêm lựa chọn ngôn ngữ giao diện và văn án cho TXT/ZIP trong phần Hiển thị.',
+            en: 'Fixed empty xsw.tw catalog pages (#43). Choose the interface language and whether TXT/ZIP include the synopsis under More settings.',
+            zh: '修复 xsw.tw 目录页为空的问题 (#43)。更多设置中可选择界面语言和 TXT/ZIP 是否包含简介。'
+        };
+        const latest = `<h3>v${ndEscapeHtml(getNovelDownloaderScriptVersion())}</h3>${docList([changes[uiLanguage]])}`;
+        if (uiLanguage !== 'vi') return latest;
         return [
-            `<h3>v${getNovelDownloaderScriptVersion()}</h3>`,
+            latest,
+            '<h3>v3.5.448.21</h3>',
             docList([
                 'Sửa tải truyện trên <b>52书库</b> và thêm tên miền <b>256wx.org</b> cho <b>256文学</b>. Cập nhật thông tin truyện, mục lục và vùng nội dung theo bố cục hiện tại (<b>#32</b>).',
                 'Không lưu toàn bộ trang web khi thiếu vùng nội dung chương. Tải thật và xem thử đều báo lỗi để tránh ghép trang lỗi vào file truyện.',
@@ -343,6 +366,7 @@ function decryptDES(encrypted, key, iv) {
                     modal.classList.remove('is-visible');
                 }
             });
+            localizeTemplate(modal);
             root.appendChild(modal);
         }
         return modal;
@@ -356,11 +380,11 @@ function decryptDES(encrypted, key, iv) {
     }
 
     function openNovelDownloaderGuide() {
-        openNovelDownloaderDocModal('Hướng dẫn Novel Downloader', getNovelDownloaderGuideHtml());
+        openNovelDownloaderDocModal(ndText('Hướng dẫn Novel Downloader'), getNovelDownloaderGuideHtml());
     }
 
     function openNovelDownloaderChangelog() {
-        openNovelDownloaderDocModal('Changelog Novel Downloader', getNovelDownloaderChangelogHtml());
+        openNovelDownloaderDocModal(ndText('Changelog Novel Downloader'), getNovelDownloaderChangelogHtml());
     }
 
     function isHiddenSupportedSiteEntry(site = {}) {
@@ -488,6 +512,7 @@ function decryptDES(encrypted, key, iv) {
                     modal.classList.remove('is-visible');
                 }
             });
+            localizeTemplate(modal);
             root.appendChild(modal);
         }
         return modal;
@@ -508,9 +533,13 @@ function decryptDES(encrypted, key, iv) {
                 site.file,
                 ...(site.domains || [])
             ].join(' ').toLowerCase().includes(query));
-            meta.textContent = `Hiển thị ${matched.length}/${state.sites.length} rule${modal.dataset.updatedAt ? ` - cập nhật ${modal.dataset.updatedAt}` : ''}${modal.dataset.fromCache === '1' ? ' - bản cache' : ''}.`;
+            meta.textContent = [
+                ndText('Hiển thị {0} rule', `${matched.length}/${state.sites.length}`),
+                modal.dataset.updatedAt && `${ndText('cập nhật')} ${modal.dataset.updatedAt}`,
+                modal.dataset.fromCache === '1' && ndText('bản cache'),
+            ].filter(Boolean).join(' - ');
             status.style.display = matched.length ? 'none' : 'block';
-            status.textContent = state.sites.length ? 'Không tìm thấy rule phù hợp.' : 'Chưa có dữ liệu.';
+            status.textContent = state.sites.length ? ndText('Không tìm thấy rule phù hợp.') : ndText('Chưa có dữ liệu.');
             list.innerHTML = matched.map((site) => {
                 const domains = (site.domains || []).map(domain => `<span class="nd-supported-domain">${ndEscapeHtml(domain)}</span>`).join('');
                 return [
@@ -526,9 +555,9 @@ function decryptDES(encrypted, key, iv) {
         input.disabled = true;
         input.oninput = render;
         status.style.display = 'block';
-        status.textContent = 'Đang tải danh sách từ repo...';
+        status.textContent = ndText('Đang tải danh sách từ repo...');
         list.innerHTML = '';
-        meta.textContent = 'Đang tải danh sách từ repo...';
+        meta.textContent = ndText('Đang tải danh sách từ repo...');
         modal.dataset.updatedAt = '';
         modal.dataset.fromCache = '0';
         modal.classList.add('is-visible');
@@ -541,14 +570,14 @@ function decryptDES(encrypted, key, iv) {
             render();
             if (fromCache && error) {
                 status.style.display = 'block';
-                status.textContent = `Không tải được bản mới, đang dùng cache. ${error.message || error}`;
+                status.textContent = `${ndText('Không tải được bản mới, đang dùng cache.')} ${error.message || error}`;
             }
             input.focus();
         } catch (error) {
             input.disabled = false;
             status.style.display = 'block';
-            status.textContent = `Không tải được danh sách hỗ trợ: ${error.message || error}`;
-            meta.textContent = 'Chưa có dữ liệu.';
+            status.textContent = `${ndText('Không tải được danh sách hỗ trợ:')} ${error.message || error}`;
+            meta.textContent = ndText('Chưa có dữ liệu.');
         }
     }
 
@@ -625,12 +654,12 @@ function decryptDES(encrypted, key, iv) {
             status.className = 'nd-rule-request-status';
             if (!String(values.storyUrl || '').trim() || !String(values.summary || '').trim()) {
                 status.classList.add('error');
-                status.textContent = 'Cần nhập URL trang truyện và mô tả ngắn.';
+                status.textContent = ndText('Cần nhập URL trang truyện và mô tả ngắn.');
                 return;
             }
             if (!form.elements.safeData.checked) {
                 status.classList.add('error');
-                status.textContent = 'Hãy xác nhận đã xóa dữ liệu nhạy cảm trước khi mở GitHub.';
+                status.textContent = ndText('Hãy xác nhận đã xóa dữ liệu nhạy cảm trước khi mở GitHub.');
                 return;
             }
 
@@ -652,11 +681,12 @@ function decryptDES(encrypted, key, iv) {
             if (typeof GM_openInTab === 'function') GM_openInTab(issueUrl, { active: true, insert: true });
             else window.open(issueUrl, '_blank', 'noopener');
             status.classList.add('ok');
-            status.textContent = 'Đã mở GitHub. Kiểm tra nội dung rồi tự nhấn Create issue.';
+            status.textContent = ndText('Đã mở GitHub. Kiểm tra nội dung rồi tự nhấn Create issue.');
             if (typeof window.ndShowToast === 'function') {
-                window.ndShowToast('Đã điền GitHub issue. Hãy kiểm tra rồi nhấn Create issue.', 'success', 5000);
+                window.ndShowToast(status.textContent, 'success', 5000);
             }
         });
+        localizeTemplate(modal);
         root.appendChild(modal);
         return modal;
     }
@@ -709,6 +739,7 @@ function decryptDES(encrypted, key, iv) {
             '  </div>',
             '</section>'
         ].join('');
+        localizeTemplate(modal);
         root.appendChild(modal);
         return modal;
     }
@@ -775,6 +806,7 @@ function decryptDES(encrypted, key, iv) {
                 '  </div>',
                 '</form>'
             ].join('');
+            localizeTemplate(modal);
             root.appendChild(modal);
         }
         return modal;
@@ -829,11 +861,11 @@ function decryptDES(encrypted, key, iv) {
                     reject(error);
                 }
             };
-            title.textContent = options.title || 'Xác minh truy cập';
-            message.textContent = options.message || 'Trang yêu cầu nhập mã xác minh trước khi tiếp tục tải.';
+            title.textContent = options.title || ndText('Xác minh truy cập');
+            message.textContent = options.message || ndText('Trang yêu cầu nhập mã xác minh trước khi tiếp tục tải.');
             modal.querySelector('.nd-verify-image-row').style.display = '';
             input.style.display = '';
-            submitButton.textContent = 'Tiếp tục';
+            submitButton.textContent = ndText('Tiếp tục');
             input.value = '';
             refreshNovelDownloaderVerifyImage(img, imageUrl);
             form.addEventListener('submit', onSubmit);
@@ -865,7 +897,7 @@ function decryptDES(encrypted, key, iv) {
                     options.features || 'width=620,height=760,resizable=yes,scrollbars=yes'
                 );
                 if (!popup) {
-                    message.textContent = 'Pop-up bị chặn. Hãy cho phép pop-up cho website này rồi bấm lại.';
+                    message.textContent = ndText('Pop-up bị chặn. Hãy cho phép pop-up cho website này rồi bấm lại.');
                     return;
                 }
                 try { popup.focus(); } catch (error) { /* ignore */ }
@@ -882,11 +914,11 @@ function decryptDES(encrypted, key, iv) {
                 reject(error);
             };
 
-            title.textContent = options.title || 'Website cần xác minh';
+            title.textContent = options.title || ndText('Website cần xác minh');
             message.textContent = options.message || 'Mở cửa sổ xác minh, hoàn tất yêu cầu của website và giữ cửa sổ đó để script tiếp tục.';
             imageRow.style.display = 'none';
             input.style.display = 'none';
-            submitButton.textContent = options.buttonText || 'Mở cửa sổ xác minh';
+            submitButton.textContent = options.buttonText || ndText('Mở cửa sổ xác minh');
             form.addEventListener('submit', onSubmit);
             modal.addEventListener('click', onClick);
             modal.classList.add('is-visible');
@@ -931,6 +963,7 @@ function decryptDES(encrypted, key, iv) {
                 '  </div>',
                 '</div>'
             ].join('');
+            localizeTemplate(modal);
             root.appendChild(modal);
         }
         return modal;
@@ -945,9 +978,9 @@ function decryptDES(encrypted, key, iv) {
             const total = candidate.total || (data.chapters && data.chapters.length) || (task.progress && task.progress.total) || 0;
             const loaded = candidate.loadedCount || 0;
             const sourceUrl = task.sourceUrl || data.sourceUrl || window.location.href;
-            modal.querySelector('[data-role="message"]').textContent = 'Truyện này có dữ liệu tải dở trước đó. Chọn "Dùng dữ liệu" để nạp các chương đã tải vào UI hiện tại; sau đó chọn phạm vi và bấm định dạng tải để tiếp tục.';
+            modal.querySelector('[data-role="message"]').textContent = ndText('Truyện này có dữ liệu tải dở. Chọn “Dùng dữ liệu”, chọn phạm vi rồi bấm định dạng tải để tiếp tục.');
             modal.querySelector('[data-role="book"]').textContent = bookTitle;
-            modal.querySelector('[data-role="progress"]').textContent = `${loaded}/${total} chương`;
+            modal.querySelector('[data-role="progress"]').textContent = ndText('{0} chương', `${loaded}/${total}`);
             modal.querySelector('[data-role="source"]').textContent = sourceUrl;
             const cleanup = () => {
                 modal.removeEventListener('click', onClick);
@@ -993,6 +1026,7 @@ function decryptDES(encrypted, key, iv) {
                 '  </div>',
                 '</div>'
             ].join('');
+            localizeTemplate(modal);
             root.appendChild(modal);
         }
         return modal;
@@ -1001,7 +1035,7 @@ function decryptDES(encrypted, key, iv) {
     function showNovelDownloaderNotice(options = {}) {
         return new Promise((resolve) => {
             const modal = ensureNovelDownloaderNoticeModal();
-            modal.querySelector('[data-role="title"]').textContent = options.title || 'Thông báo';
+            modal.querySelector('[data-role="title"]').textContent = options.title || ndText('Thông báo');
             modal.querySelector('[data-role="message"]').textContent = options.message || '';
             const cleanup = () => {
                 modal.removeEventListener('click', onClick);
@@ -1162,11 +1196,13 @@ function decryptDES(encrypted, key, iv) {
         const customize = typeof Config !== 'undefined' ? String(Config.customize || '').trim() : '';
         const editor = getNovelDownloaderRuleEditor();
         if (editor && typeof editor.getSummary === 'function') {
-            return editor.getSummary(customize);
+            const summary = editor.getSummary(customize);
+            const count = summary.match(/^(\d+\/\d+) rule đang bật$/);
+            return count ? ndText('{0} rule đang bật', count[1]) : ndText(summary);
         }
-        if (!customize || customize === '[]') return 'Chưa có rule tùy chỉnh';
-        if (customize.includes('Generated by Novel Downloader Rule Editor')) return 'Đang dùng Rule Editor';
-        return 'Đang dùng rule tùy chỉnh cũ';
+        if (!customize || customize === '[]') return ndText('Chưa có rule tùy chỉnh');
+        if (customize.includes('Generated by Novel Downloader Rule Editor')) return ndText('Đang dùng Rule Editor');
+        return ndText('Đang dùng rule tùy chỉnh cũ');
     }
 
     function syncCustomRuleEditorUi(container) {
@@ -1183,6 +1219,8 @@ function decryptDES(encrypted, key, iv) {
                 throw new Error('Rule Editor không export đúng API.');
             }
             editor.open({
+                translate: ndText,
+                localizeTemplate,
                 currentCustomize: Config.customize,
                 getBuiltInRules: () => Array.isArray(Rule.special)
                     ? Rule.special.filter(rule => rule && !rule.__ndCustomRule)
@@ -1201,7 +1239,7 @@ function decryptDES(encrypted, key, iv) {
 
     function openNovelDownloaderGuideWithChangelog() {
         openNovelDownloaderDocModal(
-            'Hướng dẫn & Changelog Novel Downloader',
+            ndText('Hướng dẫn & Changelog Novel Downloader'),
             `${getNovelDownloaderGuideHtml()}<h3>Changelog</h3>${getNovelDownloaderChangelogHtml()}`
         );
     }
@@ -1319,6 +1357,7 @@ function decryptDES(encrypted, key, iv) {
             '  <button type="button" data-action="open-manager">Mở Quản lý tải xuống</button>',
             '</div>'
         ].join('');
+        localizeTemplate(launcher);
         root.appendChild(launcher);
         applyLauncherPosition(launcher, GM_getValue(ND_LAUNCHER_POSITION_KEY, null));
 
@@ -1429,6 +1468,8 @@ function decryptDES(encrypted, key, iv) {
     }
 
     const novelDownloaderUiApi = {
+        ndText,
+        localizeTemplate,
         openMain: openNovelDownloaderMainUi,
         openManager: openNovelDownloaderManagerUi,
         openGuide: openNovelDownloaderGuide,
@@ -1495,6 +1536,8 @@ function decryptDES(encrypted, key, iv) {
         retry: 3,
         timeout: 60000,
         reference: true,
+        includeIntro: true,
+        uiLanguage: 'auto',
         format: true,
         useCommon: true,
         modeManual: true,
@@ -1508,6 +1551,392 @@ function decryptDES(encrypted, key, iv) {
         customize: '[]',
         ...savedConfig,
     };
+
+    // ============================================================================
+    // UI languages
+    // ============================================================================
+
+    function resolveUiLanguage(preference, browser = navigator) {
+        const supported = ['vi', 'zh', 'en'];
+        if (supported.includes(preference)) return preference;
+        for (const locale of [...(browser.languages || []), browser.language]) {
+            const language = String(locale || '').toLowerCase().split(/[-_]/)[0];
+            if (supported.includes(language)) return language;
+        }
+        return 'vi';
+    }
+
+    // Vietnamese source text maps to [English, Simplified Chinese].
+    const uiMessages = new Map([
+        ["Quy tắc hiện tại:", ["Current rule:", "当前规则："]],
+        ["Phản hồi", ["Feedback", "反馈"]],
+        ["HD", ["Guide", "帮助"]],
+        ["DS hỗ trợ", ["Sites", "支持网站"]],
+        ["Tên sách:", ["Title:", "书名："]],
+        ["Tác giả:", ["Author:", "作者："]],
+        ["Tóm tắt:", ["Synopsis:", "简介："]],
+        ["Bìa sách:", ["Cover:", "封面："]],
+        ["Lấy lại info", ["Refresh info", "刷新信息"]],
+        ["Lấy lại DS chương", ["Refresh chapters", "刷新目录"]],
+        ["Yêu cầu rule", ["Request a rule", "申请规则"]],
+        ["Nhiều cài đặt hơn:", ["More settings:", "更多设置："]],
+        ["Hiển thị", ["Show", "展开"]],
+        ["Ẩn", ["Hide", "收起"]],
+        ["Ngôn ngữ giao diện", ["Interface language", "界面语言"]],
+        ["Tự động", ["Auto", "自动"]],
+        ["Kèm văn án trong TXT và ZIP", ["Include synopsis in TXT and ZIP", "TXT 和 ZIP 包含简介"]],
+        ["Thời gian chờ giữa các chương (ms):", ["Delay between chapters (ms):", "章节间隔（毫秒）："]],
+        ["Luồng tải xuống:", ["Threads:", "下载线程："]],
+        ["Số lần thử lại:", ["Retries:", "重试次数："]],
+        ["Thời gian chờ - timeout:", ["Timeout (ms):", "超时（毫秒）："]],
+        ["Chuyển đổi chữ:", ["Text conversion:", "文字转换："]],
+        ["Không chuyển đổi", ["No conversion", "不转换"]],
+        ["Giản thể", ["Simplified", "简体"]],
+        ["Phồn thể", ["Traditional", "繁体"]],
+        ["Sắp xếp chương", ["Sort chapters", "章节排序"]],
+        ["Hiển thị URL nguồn", ["Include source URL", "显示来源网址"]],
+        ["Xử lý văn bản", ["Format text", "整理文本"]],
+        ["Sử dụng quy tắc chung", ["Use common rules", "使用通用规则"]],
+        ["Xác nhận thủ công mục lục hoặc chương", ["Confirm catalog or chapter manually", "手动确认目录或章节"]],
+        ["Sử dụng quy tắc mẫu", ["Use template rules", "使用模板规则"]],
+        ["Phân chia chương theo quyển", ["Group chapters by volume", "按卷分章"]],
+        ["Đối với TEXT: Đổi tên tiêu đề chương", ["TXT chapter title format", "TXT 章节标题格式"]],
+        ["Loại bỏ dòng trống", ["Blank lines", "空行处理"]],
+        ["Auto", ["Auto", "自动"]],
+        ["Loại bỏ tất cả dòng trống", ["Remove all blank lines", "删除所有空行"]],
+        ["Giữ tất cả dòng trống", ["Keep all blank lines", "保留所有空行"]],
+        ["Tải xuống liên tục thất bại", ["After", "连续失败"]],
+        ["lần, tạm dừng", ["failures, pause for", "次后暂停"]],
+        ["giây sau đó tiếp tục tải xuống", ["seconds before resuming", "秒再继续下载"]],
+        ["0 để tắt", ["0 to disable", "0 为禁用"]],
+        ["0 để tiếp tục thủ công", ["0 to resume manually", "0 为手动继续"]],
+        ["Quy tắc tùy chỉnh:", ["Custom rules:", "自定义规则："]],
+        ["Quản lý rule", ["Manage rules", "管理规则"]],
+        ["Chưa có rule tùy chỉnh", ["No custom rules", "暂无自定义规则"]],
+        ["Đang dùng rule tùy chỉnh cũ", ["Using legacy rules", "使用旧版自定义规则"]],
+        ["Đang dùng Rule Editor", ["Using Rule Editor", "使用规则编辑器"]],
+        ["{0} rule đang bật", ["{0} rules enabled", "已启用 {0} 条规则"]],
+        ["Tải xuống chương VIP", ["Download VIP chapters", "下载 VIP 章节"]],
+        ["Tự động tăng thêm trước chương", ["Include previous chapters", "自动添加上一章"]],
+        ["Tự động tăng thêm sau chương", ["Include next chapters", "自动添加下一章"]],
+        ["Chọn chương tải", ["Select chapters", "选择章节"]],
+        ["Tất cả chương", ["All chapters", "全部章节"]],
+        ["Tải xuống hàng loạt:", ["Batch URLs:", "批量下载："]],
+        ["Tất cả các địa chỉ URL sẽ được tải xuống", ["All listed URLs will be downloaded", "将下载所有列出的网址"]],
+        ["Tiến độ", ["Progress", "进度"]],
+        ["Tải xuống - TXT", ["Download TXT", "下载 TXT"]],
+        ["Tải xuống - ZIP", ["Download ZIP", "下载 ZIP"]],
+        ["Tải xuống - EPUB", ["Download EPUB", "下载 EPUB"]],
+        ["Trong suốt", ["Transparency", "透明度"]],
+        ["Tắt console", ["Disable console", "停用控制台"]],
+        ["Bật console", ["Enable console", "启用控制台"]],
+        ["Console lỗi", ["Console unavailable", "控制台不可用"]],
+        ["Mở console", ["Open console", "打开控制台"]],
+        ["Thoát", ["Exit", "退出"]],
+        ["Buộc lưu", ["Force save", "强制保存"]],
+        ["Chọn thư mục lưu", ["Choose folder", "选择保存目录"]],
+        ["Thư mục lưu hiện tại (mặc định trình duyệt)", ["Save folder (browser default)", "保存目录（浏览器默认）"]],
+        ["Ghi nhớ (Link này)", ["Remember for this URL", "记住此链接的目录"]],
+        ["Mặc định trình duyệt", ["Browser default", "浏览器默认"]],
+        ["Chế độ mục lục", ["Catalog mode", "目录模式"]],
+        ["Chế độ chương", ["Chapter mode", "章节模式"]],
+        ["Đang tải...", ["Loading…", "加载中…"]],
+        ["Đóng", ["Close", "关闭"]],
+        ["Phạm vi tải xuống", ["Chapter range", "下载范围"]],
+        ["Ví dụ: 1-25, 35, 50", ["Example: 1-25, 35, 50", "例如：1-25, 35, 50"]],
+        ["Chương thường", ["Free chapter", "普通章节"]],
+        ["Chương VIP", ["VIP chapter", "VIP 章节"]],
+        ["Lấy thử chap", ["Preview", "预览章节"]],
+        ["Xong", ["Done", "完成"]],
+        ["Nội dung chương xem thử", ["Chapter preview", "章节预览"]],
+        ["Copy chương", ["Copy chapter", "复制章节"]],
+        ["Đã copy", ["Copied", "已复制"]],
+        ["Lỗi copy", ["Copy failed", "复制失败"]],
+        ["Chương xem thử", ["Chapter preview", "章节预览"]],
+        ["Đang lấy nội dung chương...", ["Loading chapter…", "正在获取章节内容…"]],
+        ["Đã lấy và xử lý nội dung như file xuất.", ["Preview uses the export format.", "已按导出格式处理内容。"]],
+        ["Không lấy được chương: {0}", ["Could not load chapter: {0}", "无法获取章节：{0}"]],
+        ["Không copy được: {0}", ["Copy failed: {0}", "复制失败：{0}"]],
+        ["Lấy thử chap {0}", ["Preview chapter {0}", "预览章节 {0}"]],
+        ["Chương {0}", ["Chapter {0}", "第 {0} 章"]],
+        ["Có {0} chương VIP sẽ được bỏ qua vì chưa bật “Tải xuống chương VIP”.", ["Skipping {0} VIP chapters because VIP downloads are off.", "未开启 VIP 下载，将跳过 {0} 个 VIP 章节。"]],
+        ["Đang chọn tất cả {0} chương.", ["All {0} chapters selected.", "已选择全部 {0} 章。"]],
+        ["Tất cả {0} chương", ["All {0} chapters", "全部 {0} 章"]],
+        ["Không có chương hợp lệ. Kiểm tra: {0}.", ["No valid chapters. Check {0}.", "没有有效章节，请检查 {0}。"]],
+        ["Không có chương nào được chọn.", ["No chapters selected.", "未选择章节。"]],
+        ["Phạm vi không hợp lệ", ["Invalid range", "范围无效"]],
+        ["Đã chọn {0} chương, bỏ qua hoặc giới hạn lại {1}.", ["Selected {0} chapters. Skipped or adjusted {1}.", "已选 {0} 章，已忽略或调整 {1}。"]],
+        ["{0} chương (có cảnh báo)", ["{0} chapters (warning)", "{0} 章（警告）"]],
+        ["Đã chọn {0} chương.", ["Selected {0} chapters.", "已选 {0} 章。"]],
+        ["{0} chương", ["{0} chapters", "{0} 章"]],
+        ["Mở giao diện tải", ["Open downloader", "打开下载面板"]],
+        ["Mở Quản lý tải xuống", ["Open download manager", "打开下载管理器"]],
+        ["Quản lý tải xuống", ["Download manager", "下载管理器"]],
+        ["Chọn phiên bản EPUB", ["Choose EPUB version", "选择 EPUB 版本"]],
+        ["EPUB 2 tương thích rộng với máy đọc cũ. EPUB 3 dùng HTML5 và mục lục nav hiện đại.", ["EPUB 2 works with older readers. EPUB 3 uses HTML5 and modern navigation.", "EPUB 2 兼容旧设备。EPUB 3 使用 HTML5 和新版导航目录。"]],
+        ["Tương thích tốt với thiết bị và ứng dụng cũ.", ["Compatible with older devices and apps.", "兼容旧设备和应用。"]],
+        ["Cấu trúc hiện đại, mục lục nav và metadata mới.", ["Modern navigation and metadata.", "新版导航目录和元数据。"]],
+        ["Hủy", ["Cancel", "取消"]],
+        ["Đổi ảnh", ["New image", "换一张"]],
+        ["Nhập mã trong ảnh", ["Enter the code in the image", "请输入图片中的验证码"]],
+        ["Xác minh truy cập", ["Verify access", "访问验证"]],
+        ["Trang yêu cầu nhập mã xác minh trước khi tiếp tục tải.", ["Enter the verification code to continue downloading.", "请输入验证码后继续下载。"]],
+        ["Tiếp tục", ["Resume", "继续"]],
+        ["Website cần xác minh", ["Verification required", "网站需要验证"]],
+        ["Mở cửa sổ xác minh", ["Open verification window", "打开验证窗口"]],
+        ["Có dữ liệu tải dở", ["Unfinished download", "有未完成的下载"]],
+        ["Sách:", ["Book:", "书名："]],
+        ["Tiến độ đã lưu:", ["Saved progress:", "已保存进度："]],
+        ["Nguồn:", ["Source:", "来源："]],
+        ["Tải mới", ["Start over", "重新下载"]],
+        ["Dùng dữ liệu", ["Use saved data", "使用已存数据"]],
+        ["Thông báo", ["Notice", "提示"]],
+        ["Đã hiểu", ["OK", "知道了"]],
+        ["Thêm vào hàng chờ", ["Add to queue", "加入队列"]],
+        ["Tải song song", ["Download in parallel", "并行下载"]],
+        ["Ghi đè", ["Overwrite", "覆盖"]],
+        ["Đổi tên", ["Rename", "重命名"]],
+        ["Tệp \"{0}\" đã tồn tại. Bạn muốn làm gì?", ["File \"{0}\" already exists. What would you like to do?", "文件“{0}”已存在，请选择操作。"]],
+        ["Đang lấy info...", ["Refreshing info…", "正在刷新信息…"]],
+        ["Đang lấy DS...", ["Refreshing chapters…", "正在刷新目录…"]],
+        ["Đã lấy lại thông tin sách.", ["Book info refreshed.", "书籍信息已刷新。"]],
+        ["Đã lấy lại danh sách chương.", ["Chapter list refreshed.", "目录已刷新。"]],
+        ["{0} thất bại: {1}", ["{0} failed: {1}", "{0}失败：{1}"]],
+        ["Đã hủy chọn thư mục.", ["Folder selection cancelled.", "已取消选择目录。"]],
+        ["Đã bật \"Ghi nhớ thư mục\".", ["Folder preference enabled.", "已开启记住目录。"]],
+        ["Đã tắt \"Ghi nhớ thư mục\".", ["Folder preference disabled.", "已关闭记住目录。"]],
+        ["Không thể lưu ghi nhớ thư mục.", ["Could not remember folder.", "无法记住目录。"]],
+        ["Phạm vi chưa có chương có thể tải. Kiểm tra phạm vi hoặc bật tải chương VIP.", ["No downloadable chapters. Check the range or enable VIP downloads.", "没有可下载的章节，请检查范围或开启 VIP 下载。"]],
+        ["Đã hủy task tải xuống.", ["Download cancelled.", "已取消下载。"]],
+        ["Đang có task tải xuống trong phiên này.", ["A download is already running in this session.", "本次会话已有下载任务。"]],
+        ["Retry chỉ khả dụng khi nút tải đã sẵn sàng.", ["Retry is available when the download button is ready.", "下载按钮可用后才能重试。"]],
+        ["Đã chọn tải song song với task đang chạy.", ["Parallel download selected.", "已选择并行下载。"]],
+        ["Đã thêm truyện vào hàng chờ. Tab này sẽ tự tải khi tới lượt.", ["Queued. This tab will download the book when it is ready.", "已加入队列，轮到本书时此标签页会自动下载。"]],
+        ["Đã tới lượt, bắt đầu tải truyện.", ["Starting queued download.", "开始下载队列中的书籍。"]],
+        ["Bỏ qua dữ liệu tải dở vì không cùng URL truyện.", ["Ignored saved data for a different book URL.", "已忽略其他网址的下载数据。"]],
+        ["Tiếp tục tải: đã có {0} chương.", ["Resuming with {0} chapters saved.", "继续下载，已保存 {0} 章。"]],
+        ["Hướng dẫn", ["Guide", "使用说明"]],
+        ["Hướng dẫn Novel Downloader", ["Novel Downloader guide", "Novel Downloader 使用说明"]],
+        ["Hướng dẫn & Changelog Novel Downloader", ["Novel Downloader guide & changes", "Novel Downloader 说明和更新记录"]],
+        ["Changelog Novel Downloader", ["Novel Downloader changes", "Novel Downloader 更新记录"]],
+        ["Danh sách web hỗ trợ", ["Supported sites", "支持的网站"]],
+        ["Tìm theo domain hoặc tên rule", ["Search by domain or rule name", "搜索域名或规则名称"]],
+        ["Đang tải danh sách từ repo...", ["Loading sites from GitHub…", "正在从 GitHub 加载列表…"]],
+        ["Không tìm thấy rule phù hợp.", ["No matching rules.", "没有匹配的规则。"]],
+        ["Chưa có dữ liệu.", ["No data yet.", "暂无数据。"]],
+        ["Chưa rõ domain", ["Unknown domain", "未知域名"]],
+        ["Hiển thị {0} rule", ["Showing {0} rules", "显示 {0} 条规则"]],
+        ["cập nhật", ["updated", "更新于"]],
+        ["bản cache", ["cached", "缓存"]],
+        ["Yêu cầu thêm hoặc sửa rule", ["Request a new rule or fix", "申请新增或修复规则"]],
+        ["Loại yêu cầu", ["Request type", "申请类型"]],
+        ["Thêm website mới", ["Add a site", "新增网站"]],
+        ["Sửa rule hiện có", ["Fix a rule", "修复已有规则"]],
+        ["Tên website", ["Site name", "网站名称"]],
+        ["URL trang truyện *", ["Book URL *", "小说网址 *"]],
+        ["URL chương mẫu", ["Sample chapter URL", "示例章节网址"]],
+        ["Một chương đọc được hoặc đang lỗi", ["A working or broken chapter", "正常或出错的章节"]],
+        ["Mô tả ngắn *", ["Summary *", "简述 *"]],
+        ["Ví dụ: Không lấy được mục lục sau khi website đổi giao diện", ["Example: Catalog missing after site redesign", "例如：网站改版后无法获取目录"]],
+        ["Hiện trạng", ["Actual behavior", "当前情况"]],
+        ["Kết quả hiện tại, thông báo lỗi, bước tái hiện", ["Result, errors and steps to reproduce", "当前结果、报错和复现步骤"]],
+        ["Kết quả mong muốn", ["Expected behavior", "预期结果"]],
+        ["Script cần lấy được thông tin/chương như thế nào", ["What book info or chapters should be loaded", "应获取哪些书籍信息或章节"]],
+        ["Xác minh, đăng nhập, VIP và ghi chú khác", ["Verification, login, VIP and other notes", "验证、登录、VIP 及其他说明"]],
+        ["Có Cloudflare/captcha, cần đăng nhập, chương VIP đã mua...", ["Cloudflare, captcha, login required, purchased VIP chapters…", "Cloudflare、验证码、需要登录、已购买 VIP 章节等"]],
+        ["Log lỗi", ["Error log", "错误日志"]],
+        ["Dán phần ERROR liên quan; có thể bổ sung ảnh trên GitHub", ["Paste relevant errors. You can attach screenshots on GitHub.", "粘贴相关错误，可在 GitHub 上添加截图。"]],
+        ["GitHub sẽ mở trang tạo issue với nội dung đã điền. Hãy kiểm tra lại, bổ sung ảnh nếu cần rồi tự nhấn", ["Check the draft on GitHub, add any screenshots and click", "请在 GitHub 上核对草稿，按需添加截图，然后点击"]],
+        [". Script không tự đăng issue.", [". The script will not submit it for you.", "。脚本不会自动提交。"]],
+        ["Tôi đã xóa cookie, token, mật khẩu và dữ liệu đăng nhập khỏi nội dung gửi.", ["I removed all cookies, tokens, passwords and login data.", "我已移除 Cookie、令牌、密码及登录信息。"]],
+        ["Mở GitHub issue", ["Open GitHub issue", "打开 GitHub issue"]],
+        ["Cần nhập URL trang truyện và mô tả ngắn.", ["Enter a book URL and summary.", "请输入小说网址和简述。"]],
+        ["Hãy xác nhận đã xóa dữ liệu nhạy cảm trước khi mở GitHub.", ["Confirm that sensitive data has been removed.", "请确认已移除敏感信息。"]],
+        ["Đã mở GitHub. Kiểm tra nội dung rồi tự nhấn Create issue.", ["Review the draft on GitHub and click Create issue.", "请在 GitHub 上核对内容并点击 Create issue。"]],
+        ["Trình Quản lý Tải xuống", ["Download manager", "下载管理器"]],
+        ["Hàng đợi", ["Queue", "下载队列"]],
+        ["Lịch sử", ["History", "历史"]],
+        ["Cài đặt", ["Settings", "设置"]],
+        ["Đang tải & Đang chờ", ["Active and queued", "下载中和等待中"]],
+        ["Chưa có gì trong hàng đợi.", ["The queue is empty.", "队列为空。"]],
+        ["Lịch sử Tương tác", ["Download history", "下载历史"]],
+        ["Chưa có lịch sử.", ["No history yet.", "暂无历史记录。"]],
+        ["Nút nổi Novel Downloader", ["Novel Downloader floating button", "Novel Downloader 悬浮按钮"]],
+        ["Hiện nút kéo thả trên web để mở nhanh UI tải hoặc Quản lý tải xuống.", ["Show a draggable button for the downloader and download manager.", "显示可拖动的按钮，快速打开下载面板和下载管理器。"]],
+        ["Hiện", ["Show", "显示"]],
+        ["Tài liệu trong script", ["Documentation", "使用文档"]],
+        ["Mở hướng dẫn sử dụng hoặc changelog của phiên bản hiện tại.", ["View the guide or changes for this release.", "查看使用说明或本版更新记录。"]],
+        ["Mở Hướng dẫn", ["Open guide", "打开指南"]],
+        ["Mở Changelog", ["View changes", "查看更新记录"]],
+        ["Tải danh sách rule từ repo và tìm nhanh theo domain hoặc tên rule.", ["Search the rule list by domain or name.", "从仓库加载规则，按域名或名称搜索。"]],
+        ["Mở danh sách", ["View sites", "查看列表"]],
+        ["Kết nối dashboard local để chạy selector, rule và code debug trong môi trường userscript thật.", ["Connect to the local dashboard to test selectors, rules and scripts.", "连接本地面板，测试选择器、规则和脚本。"]],
+        ["Mở Debug Bridge", ["Open Debug Bridge", "打开调试桥"]],
+        ["Quản lý rule tùy chỉnh theo từng mục riêng, có tìm kiếm, template, kiểm tra cấu trúc và autosave draft.", ["Search, edit and validate rules with templates and automatic drafts.", "搜索、编辑及检查自定义规则，支持模板与自动保存草稿。"]],
+        ["Mở Rule Editor", ["Open rule editor", "打开规则编辑器"]],
+        ["Xóa lịch sử", ["Clear history", "清空历史"]],
+        ["Xóa", ["Delete", "删除"]],
+        ["Đang chờ", ["Queued", "排队中"]],
+        ["Đang tải", ["Downloading", "下载中"]],
+        ["Hoàn thành", ["Completed", "已完成"]],
+        ["Hoàn thành có lỗi", ["Completed with errors", "已完成，有错误"]],
+        ["Đã buộc lưu", ["Force saved", "已强制保存"]],
+        ["Thất bại", ["Failed", "失败"]],
+        ["Đã hủy", ["Cancelled", "已取消"]],
+        ["Không rõ", ["Unknown", "未知"]],
+        ["Chờ tiếp tục", ["Ready to resume", "等待继续"]],
+        ["lỗi", ["failed", "失败"]],
+        ["Kết thúc:", ["Finished:", "结束："]],
+        ["Cập nhật:", ["Updated:", "更新："]],
+        ["Trang:", ["Site:", "网站："]],
+        ["Trạng thái:", ["Status:", "状态："]],
+        ["Lỗi gần nhất:", ["Last error:", "最近错误："]],
+        ["Copy summary", ["Copy summary", "复制摘要"]],
+        ["Copy lỗi", ["Copy errors", "复制错误"]],
+        ["Retry", ["Retry", "重试"]],
+        ["Chưa sẵn sàng", ["Not ready", "未就绪"]],
+        ["Không khả dụng", ["Unavailable", "不可用"]],
+        ["Không có data", ["No data", "没有数据"]],
+        ["Đã mở tab", ["Tab opened", "已打开标签页"]],
+        ["Lỗi", ["Error", "错误"]],
+        ["Chưa có log.", ["No logs yet.", "暂无日志。"]],
+        ["đang tắt", ["off", "已关闭"]],
+        ["Ưu tiên: Tải xuống hàng loạt>Phạm vi tải xuống>Tất cả các chương", ["Priority: batch URLs > chapter range > all chapters", "优先级：批量下载 > 下载范围 > 全部章节"]],
+        ["Lưu ý về Auto: Nếu chỉ có một đoạn văn bản giữa tất cả các dòng trống thì loại bỏ các dòng trống, nếu không thì giữ nguyên", ["Auto removes blank lines only if they separate single paragraphs.", "自动模式仅在所有空行之间都只有一段文字时删除空行。"]],
+        ["Chỉ áp dụng cho các quy tắc chưa thiết lập các key tương ứng\nHỗ trợ key: elementRemove,chapterPrev,chapterNext", ["Applies only to missing rule fields: elementRemove, chapterPrev, chapterNext.", "仅补充规则中缺少的 elementRemove、chapterPrev、chapterNext。"]],
+        ["{title} Đại diện cho tiêu đề ban đầu\n{order} đại diện cho chương\neg:#{order} {title}\n Để trống để không đổi tên nó", ["{title} is the original title. {order} is the chapter number. Example: #{order} {title}. Leave blank to keep titles.", "{title} 为原标题，{order} 为章节序号。例如 #{order} {title}。留空则不改名。"]],
+        ["Cần phải mua các chương VIP trước khi tải xuống\nNếu tính năng mua tự động được bật, tôi sẽ không chịu trách nhiệm về những tổn thất do tập lệnh này gây ra", ["Purchase VIP chapters before downloading. If automatic purchases are enabled, you accept responsibility for any charges.", "请先购买 VIP 章节。如开启自动购买，相关费用由你承担。"]],
+        ["Dùng cho các trang web chia một chương thành nhiều trang\nTập lệnh sẽ lọc các chương đã tải xuống theo URL\nĐối với 1 số web, nó có thể khiến lặp lại việc tải xuống\nSẽ dẫn tới【Phạm vi tải xuống】、【Tải xuống hàng loạt】không hợp lệ", ["For chapters split across pages. URL filtering may cause repeated downloads and override the range or batch URLs.", "用于多页章节。按网址去重可能导致重复下载、范围或批量下载失效。"]],
+        ["Tiến trình hoàn thành chương\nKhi góc phải bên dưới biểu hiện【Tải xuống đã hoàn tất】, nếu thanh tiến trình chưa chạy xong, bạn có thể thử nhấp lại và tập lệnh sẽ thử lại chương bị lỗi trước đó\n（Chỉ hợp lệ đối với các lỗi do sự cố mạng, nếu tập lệnh có vấn đề, vui lòng đưa ra phản hồi hoặc tự mình giải quyết）", ["If progress is incomplete, retry the download to recover network failures. Report rule errors via Feedback.", "进度未满时，可再次下载以重试网络错误。如有规则问题请反馈。"]],
+        ["Truyện này có dữ liệu tải dở. Chọn “Dùng dữ liệu”, chọn phạm vi rồi bấm định dạng tải để tiếp tục.", ["Choose “Use saved data”, select a range and click a download format to resume.", "选择“使用已存数据”，再选择范围和下载格式以继续。"]],
+        ["Xóa task này khỏi Đang tải & Đang chờ?", ["Remove this download from the queue?", "从队列中移除此任务？"]],
+        ["Copy", ["Copy", "复制"]],
+        ["Console", ["Console", "控制台"]],
+        ["Đã chọn thư mục.", ["Folder selected.", "已选择目录。"]],
+        ["Đã chọn thư mục và cấp quyền ghi.", ["Folder selected with write permission.", "已选择目录并授予写入权限。"]],
+        ["Đã chọn thư mục nhưng chưa cấp quyền ghi. File sẽ dùng Save As.", ["No write permission. Save As will be used.", "未授予写入权限，将使用另存为。"]],
+        ["Đã chọn thư mục (không thể kiểm tra quyền).", ["Folder selected. Could not check permissions.", "已选择目录，无法检查权限。"]],
+        ["Trình duyệt hiện không hỗ trợ chọn thư mục trực tiếp (File System Access API). Sẽ dùng download mặc định.", ["This browser does not support folder selection. Using the default download method.", "浏览器不支持直接选择目录，将使用默认下载方式。"]],
+        ["Đã hủy lưu tệp:", ["Cancelled saving:", "已取消保存："]],
+        ["Đã ghi đè tệp:", ["Overwrote:", "已覆盖："]],
+        ["Đã lưu tệp với tên mới:", ["Saved as:", "已另存为："]],
+        ["Đã lưu vào thư mục đã chọn:", ["Saved to:", "已保存到："]],
+        ["Chuyển sang chế độ tải xuống mặc định.", ["Using the default download method.", "改用默认下载方式。"]],
+        ["Mở hộp lưu của trình duyệt (Save As)...", ["Opening the browser save dialog…", "正在打开浏览器保存对话框…"]],
+        ["Có {0} chương bị lỗi. Bấm tải lại để thử các chương lỗi hoặc chọn Buộc lưu để lưu các chương đã tải.", ["{0} chapters failed. Download again to retry or choose Force save to keep the successful chapters.", "{0} 章下载失败。再次下载可重试，或选择强制保存已下载的章节。"]],
+        ["Đang tải \"{0}\" trong tab khác. Thêm vào hàng chờ để giảm nguy cơ bị giới hạn truy cập.", ["Another tab is downloading \"{0}\". Queue this book to reduce the risk of rate limits.", "其他标签页正在下载“{0}”。建议加入队列以减少访问限制。"]],
+        ["Chọn OK nếu đây là mục lục, Hủy nếu đây là trang chương.", ["Choose OK for a catalog or Cancel for a chapter.", "目录页请选择确定，章节页请选择取消。"]],
+        ["Quản lý quy tắc tùy chỉnh", ["Custom rule manager", "自定义规则管理"]],
+        ["Bật hoặc tắt toàn màn hình", ["Toggle fullscreen", "切换全屏"]],
+        ["Toàn màn hình", ["Fullscreen", "全屏"]],
+        ["Thu nhỏ", ["Restore", "还原"]],
+        ["Rule tùy chỉnh", ["Custom rules", "自定义规则"]],
+        ["Thu gọn danh sách rule", ["Collapse rules", "收起规则列表"]],
+        ["Mở danh sách rule", ["Expand rules", "展开规则列表"]],
+        ["Thu gọn công cụ", ["Collapse tools", "收起工具"]],
+        ["Mở công cụ", ["Expand tools", "展开工具"]],
+        ["Công cụ", ["Tools", "工具"]],
+        ["Tạo rule", ["New rule", "新建规则"]],
+        ["Tìm rule tự tạo...", ["Search custom rules…", "搜索自定义规则…"]],
+        ["Chưa có rule nào.", ["No rules yet.", "暂无规则。"]],
+        ["Rule đang bật sẽ được gom vào", ["Enabled rules are saved in", "已启用的规则将合并到"]],
+        ["khi bấm", ["when you click", "，请点击"]],
+        ["Áp dụng", ["Apply", "应用"]],
+        ["Bật", ["On", "开启"]],
+        ["Tắt", ["Off", "关闭"]],
+        ["Chưa kiểm tra", ["Unchecked", "未检查"]],
+        ["Tạo rule đầu tiên", ["Create the first rule", "创建首条规则"]],
+        ["Chưa có rule. Tạo rule mới hoặc import rule cũ.", ["Create a rule or import existing rules.", "请新建或导入规则。"]],
+        ["Chưa kiểm tra.", ["Not checked yet.", "尚未检查。"]],
+        ["Tên rule", ["Rule name", "规则名称"]],
+        ["Kiểm tra", ["Validate", "检查"]],
+        ["Format Code", ["Format code", "格式化代码"]],
+        ["Code rule", ["Rule code", "规则代码"]],
+        ["Tìm trong rule", ["Find in rule", "在规则中查找"]],
+        ["Kết quả trước", ["Previous match", "上一个"]],
+        ["Kết quả sau", ["Next match", "下一个"]],
+        ["Template", ["Template", "模板"]],
+        ["Chèn nhanh", ["Snippets", "快速插入"]],
+        ["Rule gốc", ["Built-in rules", "内置规则"]],
+        ["Tìm rule gốc...", ["Search built-in rules…", "搜索内置规则…"]],
+        ["Không tìm thấy rule gốc.", ["No built-in rules found.", "未找到内置规则。"]],
+        ["Dữ liệu", ["Data", "数据"]],
+        ["Export JSON", ["Export JSON", "导出 JSON"]],
+        ["Import JSON", ["Import JSON", "导入 JSON"]],
+        ["Autosave lưu draft riêng.", ["Drafts are saved separately.", "草稿会单独保存。点击"]],
+        ["mới ghi lại Quy tắc tùy chỉnh để lần reload sau rule được nạp.", ["saves the rules for the next page load.", "后，规则将在下次加载页面时生效。"]],
+        ["Đã lưu", ["Saved", "已保存"]],
+        ["Đang lưu...", ["Saving…", "正在保存…"]],
+        ["Đã áp dụng", ["Applied", "已应用"]],
+        ["Đã kiểm tra", ["Checked", "已检查"]],
+        ["Đã format", ["Formatted", "已格式化"]],
+        ["Đã copy JSON", ["Copied JSON", "已复制 JSON"]],
+        ["Thay code hiện tại bằng template này?", ["Replace the current code with this template?", "用此模板替换当前代码？"]],
+        ["Đã áp dụng Quy tắc tùy chỉnh. Reload trang nếu muốn rule mới nhận ngay từ đầu.", ["Rules applied. Reload the page to use them from the start.", "已应用规则。刷新页面后新规则将从头生效。"]],
+        ["Dán JSON đã export từ Rule Editor:", ["Paste JSON exported from the rule editor:", "粘贴从规则编辑器导出的 JSON："]],
+        ["JSON không có rules.", ["No rules in JSON.", "JSON 中没有规则。"]],
+        ["Xóa rule \"{0}\"?", ["Delete rule \"{0}\"?", "删除规则“{0}”？"]],
+        ["Chưa áp dụng vì có rule lỗi:", ["Fix rule errors before applying:", "请先修复以下规则错误："]],
+        ["Import lỗi:", ["Import failed:", "导入失败："]],
+        ["Dòng", ["Line", "行"]],
+        ["cột", ["column", "列"]],
+        ["Cảnh báo:", ["Warnings:", "警告："]],
+        ["Code đang trống.", ["Code is empty.", "代码为空。"]],
+        ["OK cú pháp, nhưng chưa nhận diện được rule.", ["Valid syntax, but no rule detected.", "语法正确，但未识别到规则。"]],
+        ["Không thấy rule object trả về hoặc Rule.special.push(...).", ["No rule returned or registered with Rule.special.push(...).", "未返回规则对象或调用 Rule.special.push(...)。"]],
+        ["Không tên", ["Untitled", "未命名"]],
+        ["Lấy trang thông tin truyện nếu trang hiện tại là trang chương hoặc trang trung gian.", ["Get book info from a chapter or intermediate page.", "从章节页或中间页获取书籍信息。"]],
+        ["Các field cơ bản để lấy tên truyện, tác giả, tóm tắt và bìa.", ["Basic fields for the title, author, synopsis and cover.", "获取书名、作者、简介与封面的基本字段。"]],
+        ["Dùng khi link bìa cần xử lý bằng JS thay vì selector đơn giản.", ["Process the cover URL in JavaScript.", "用 JavaScript 处理封面网址。"]],
+        ["Tự lấy danh sách chương từ selector link chương.", ["Get chapters with a link selector.", "通过链接选择器获取目录。"]],
+        ["Tải nội dung một chương bằng helper requestDoc.", ["Load a chapter with requestDoc.", "使用 requestDoc 获取章节内容。"]],
+        ["Kiểm tra nội dung chương đủ hợp lệ trước khi đánh dấu tải xong.", ["Validate a chapter before marking it complete.", "标记下载完成前检查章节内容。"]],
+        ["Hook chạy sau khi tải xong toàn bộ chương.", ["Run after all chapters finish downloading.", "所有章节下载完成后执行。"]],
+        ["Nhấp để xóa mục đã hoàn thành", ["Click to clear completed items", "点击清除已完成的项目"]],
+        ["Quá giờ", ["Timeout", "超时"]],
+        ["Bị hủy", ["Cancelled", "已取消"]],
+        ["Pop-up bị chặn. Hãy cho phép pop-up cho website này rồi bấm lại.", ["Pop-up blocked. Allow pop-ups for this site and try again.", "弹窗被拦截，请允许此网站弹窗后重试。"]],
+        ["Mở cửa sổ xác minh, hoàn tất yêu cầu của website và giữ cửa sổ đó để script tiếp tục.", ["Complete the site verification and keep the window open to resume.", "请打开验证窗口，按要求完成验证并保持窗口开启。"]],
+        ["Không tải được bản mới, đang dùng cache.", ["Using the cached list because the update failed.", "无法加载新列表，正在使用缓存。"]],
+        ["Không tải được danh sách hỗ trợ:", ["Could not load supported sites:", "无法加载支持网站列表："]],
+        ["Lỗi khi chọn thư mục:", ["Could not select folder:", "选择目录出错："]],
+        ["Trang web được bảo vệ bởi Cloudflare. Một cửa sổ nhỏ sẽ được mở để xác thực. Vui lòng không đóng nó cho đến khi hoàn tất.", ["Keep the Cloudflare verification window open until verification is complete.", "请保持 Cloudflare 验证窗口开启，直至验证完成。"]],
+        ["Vui lòng cho phép trang web này mở cửa sổ Pop-up để có thể vượt qua lớp bảo vệ!", ["Allow pop-ups for this site to complete verification.", "请允许此网站弹窗以完成验证。"]],
+    ]);
+    let uiLanguage = resolveUiLanguage(Config.uiLanguage);
+
+    function ndText(source, ...args) {
+        const pair = uiMessages.get(source);
+        const text = pair && uiLanguage !== 'vi' ? pair[uiLanguage === 'zh' ? 1 : 0] : source;
+        return args.length ? text.replace(/\{(\d+)\}/g, (_, i) => args[i]) : text;
+    }
+
+    // Bind only the original template, before inserting book data, logs or chapter titles.
+    function localizeTemplate(panel) {
+        const bindings = [];
+        const bind = (source, render) => {
+            const key = source.trim();
+            if (uiMessages.has(key)) bindings.push(() => render(source.replace(key, () => ndText(key))));
+        };
+        const walker = document.createTreeWalker(panel, NodeFilter.SHOW_TEXT);
+        while (walker.nextNode()) {
+            const node = walker.currentNode;
+            bind(node.data, (text) => { node.data = text; });
+        }
+        for (const el of panel.querySelectorAll('[title],[placeholder],[aria-label],[confirm],input[type="button"]')) {
+            for (const attr of ['title', 'placeholder', 'aria-label', 'confirm']) {
+                if (el.hasAttribute(attr)) bind(el.getAttribute(attr), (text) => el.setAttribute(attr, text));
+            }
+            if (el.matches('input[type="button"]')) bind(el.value, (text) => { el.value = text; });
+        }
+        const refresh = () => {
+            panel.lang = uiLanguage;
+            bindings.forEach((render) => render());
+        };
+        panel.dataset.ndLocalized = '';
+        panel.addEventListener('nd-language-change', refresh);
+        refresh();
+    }
 
     // ============================================================================
     // Optional Local Model Cleanup Client
@@ -2585,7 +3014,8 @@ function decryptDES(encrypted, key, iv) {
                 if (!cont) return;
                 const el = document.createElement('div');
                 el.className = 'nd-toast nd-toast-' + (type === 'warning' ? 'warn' : (type || 'info'));
-                el.innerHTML = `<span class="nd-toast-message">${message}</span><span class="nd-toast-close">✕</span>`;
+                el.innerHTML = '<span class="nd-toast-message"></span><span class="nd-toast-close">✕</span>';
+                el.querySelector('.nd-toast-message').textContent = message;
                 cont.appendChild(el);
                 // show
                 // small delay to allow transition
@@ -12522,8 +12952,7 @@ function decryptDES(encrypted, key, iv) {
                     : pageNumber(catalogUrl) === 1 ? catalogUrl.href : origin + bookPath + 'page-1.html';
                 const chapters = new Map();
                 const pending = new Map();
-                let pageUrl = firstUrl;
-                while (pageUrl) {
+                const readPage = async (pageUrl) => {
                     const page = pageUrl === currentUrl ? doc : await Rule.helpers.requestDoc(pageUrl);
                     let chapterCount = 0;
                     for (const link of page.querySelectorAll('.chapter li a[href]')) {
@@ -12533,7 +12962,18 @@ function decryptDES(encrypted, key, iv) {
                         const url = origin + chapter.pathname;
                         if (!chapters.has(url)) chapters.set(url, { title: link.textContent.trim() || link.getAttribute('title')?.trim() || '', url });
                     }
-                    if (!chapterCount) throw new Error('xsw.tw: Không tìm thấy chương ở trang mục lục ' + pageUrl);
+                    return chapterCount ? page : null;
+                };
+                let pageUrl = firstUrl;
+                while (pageUrl) {
+                    let page = await readPage(pageUrl);
+                    if (!page) {
+                        // xsw.tw sometimes caches an HTTP 200 "info err." instead of the catalog.
+                        const retry = new URL(pageUrl);
+                        retry.searchParams.set('_nd', Date.now());
+                        page = await readPage(retry.href);
+                    }
+                    if (!page) throw new Error('xsw.tw: Không tìm thấy chương ở trang mục lục ' + pageUrl);
                     const currentNumber = pageNumber(new URL(pageUrl));
                     const pageLinks = page.querySelectorAll('a[href], select option[value]');
                     for (const link of pageLinks) {
@@ -12914,7 +13354,7 @@ function decryptDES(encrypted, key, iv) {
             } else {
                 Storage.rule = Rule;
                 if (Config.modeManual) {
-                    Storage.mode = window.confirm('Đây là trang mục lục hay trang chương?\nChọn "OK" trên trang mục lục, chọn "Hủy" nếu là trang chương.') ? 1 : 2;
+                    Storage.mode = window.confirm(ndText('Chọn OK nếu đây là mục lục, Hủy nếu đây là trang chương.')) ? 1 : 2;
                 } else if (Storage.rule.url.some((i) => _href.match(i))) {
                     Storage.mode = 1;
                 } else if (Storage.rule.chapterUrl.some((i) => _href.match(i))) {
@@ -12960,12 +13400,12 @@ function decryptDES(encrypted, key, iv) {
 
         // --- Bước 3: Mở popup vượt Cloudflare ---
         console.warn("[fetchPageContent] Chuyển sang phương thức popup...");
-        alert("Trang web được bảo vệ bởi Cloudflare. Một cửa sổ nhỏ sẽ được mở để xác thực. Vui lòng không đóng nó cho đến khi hoàn tất.");
+        alert(ndText('Trang web được bảo vệ bởi Cloudflare. Một cửa sổ nhỏ sẽ được mở để xác thực. Vui lòng không đóng nó cho đến khi hoàn tất.'));
 
         return new Promise((resolve, reject) => {
             const popup = window.open(url, '_blank', 'width=500,height=600,resizable=yes,scrollbars=yes');
             if (!popup) {
-                alert("Vui lòng cho phép trang web này mở cửa sổ Pop-up để có thể vượt qua lớp bảo vệ!");
+                alert(ndText('Vui lòng cho phép trang web này mở cửa sổ Pop-up để có thể vượt qua lớp bảo vệ!'));
                 return reject("Cửa sổ Pop-up đã bị chặn.");
             }
 
@@ -13115,7 +13555,7 @@ function decryptDES(encrypted, key, iv) {
             '<div name="info">',
             `  Quy tắc hiện tại: <span name="rule"></span><span name="mode"></span><sup><a href="https://github.com/BaoBao666888/Novel-Downloader5/issues/new?body=${encodeURIComponent(issueBody.join('\u000a'))}" target="_blank">Phản hồi</a></sup><sup><button type="button" name="open-guide" class="nd-doc-link" data-nd-action="open-guide">HD</button></sup><sup><button type="button" name="open-supported-sites" class="nd-doc-link" data-nd-action="open-supported-sites">DS hỗ trợ</button></sup>`,
             '  <br>',
-            '  Tên sách: <input type="text" name="title" value="加载中，请稍候">',
+            '  Tên sách: <input type="text" name="title">',
             '  <br>',
             '  Tác giả: <input type="text" name="writer">',
             '  <br>',
@@ -13127,17 +13567,25 @@ function decryptDES(encrypted, key, iv) {
             '</div>',
 
             '<div name="config">',
-            '  <span style="color:red;">NEW!</span>',
             '  Nhiều cài đặt hơn: <button type="button" name="toggle" aria-expanded="false">Hiển thị</button>',
             '</div>',
             '<div class="useless" name="config">',
+            '  <label>Ngôn ngữ giao diện <select name="uiLanguage">',
+            '    <option value="auto">Tự động</option>',
+            '    <option value="vi">Tiếng Việt</option>',
+            '    <option value="zh">中文</option>',
+            '    <option value="en">English</option>',
+            '  </select></label>',
+            '  <br>',
+            '  <label><input type="checkbox" name="includeIntro"> Kèm văn án trong TXT và ZIP</label>',
+            '  <br>',
             '  Thời gian chờ giữa các chương (ms): <input type="number" name="delayBetweenChapters" min="0" placeholder="2000" style="width:60px;">',
             '  <br>',
             '  Luồng tải xuống: <input type="number" name="thread">',
             '  Số lần thử lại: <input type="number" name="retry">',
             '  <br>',
             '  Thời gian chờ - timeout: <input type="number" name="timeout">',
-            '  Ngôn ngữ: <select name="language">',
+            '  Chuyển đổi chữ: <select name="language">',
             '    <option value="">Không chuyển đổi</option>',
             '    <option value="sc">Giản thể</option>',
             '    <option value="tc">Phồn thể</option>',
@@ -13161,7 +13609,7 @@ function decryptDES(encrypted, key, iv) {
             '    <option value="keep">Giữ tất cả dòng trống</option>',
             '  </select>',
             '  <br>',
-            '  Tải xuống liên tục thất bại<input type="number" name="failedCount" min="0" title="0为禁用"> lần, tạm dừng <input type="number" name="failedWait" min="0" title="0为手动继续"> giây sau đó tiếp tục tải xuống',
+            '  Tải xuống liên tục thất bại<input type="number" name="failedCount" min="0" title="0 để tắt"> lần, tạm dừng <input type="number" name="failedWait" min="0" title="0 để tiếp tục thủ công"> giây sau đó tiếp tục tải xuống',
             '  <br>',
             '  Quy tắc tùy chỉnh: <button type="button" name="open-rule-editor" data-nd-action="open-rule-editor">Quản lý rule</button>',
             '  <span name="customize-summary" class="nd-customize-summary">Chưa có rule tùy chỉnh</span>',
@@ -13208,13 +13656,14 @@ function decryptDES(encrypted, key, iv) {
             '</div>',
         ].join('');
         const container = $('<div class="novel-downloader-v3"></div>').html(html);
+        localizeTemplate(container[0]);
         uiRoot.appendChild(container[0]);
         const toggleAdvancedConfig = (expanded) => {
             const advancedConfig = container.find('.useless[name="config"]');
             const isExpanded = typeof expanded === 'boolean' ? expanded : !advancedConfig.hasClass('is-visible');
             advancedConfig.toggleClass('is-visible', isExpanded).attr('aria-hidden', isExpanded ? 'false' : 'true');
             container.find('[name="config"] button[name="toggle"]')
-                .text(isExpanded ? 'Ẩn' : 'Hiển thị')
+                .text(ndText(isExpanded ? 'Ẩn' : 'Hiển thị'))
                 .attr('aria-expanded', isExpanded ? 'true' : 'false');
         };
         toggleAdvancedConfig(false);
@@ -13242,11 +13691,11 @@ function decryptDES(encrypted, key, iv) {
             const toggleButton = container.find('[name="toggle-console"]');
             const showButton = container.find('[name="show-console"]');
             if (!consoleApi) {
-                toggleButton.val('Console lỗi').attr('disabled', 'disabled');
+                toggleButton.val(ndText('Console lỗi')).attr('disabled', 'disabled');
                 showButton.attr('disabled', 'disabled');
                 return;
             }
-            toggleButton.val(consoleApi.isEnabled() ? 'Tắt console' : 'Bật console');
+            toggleButton.val(ndText(consoleApi.isEnabled() ? 'Tắt console' : 'Bật console'));
             toggleButton.attr('disabled', null);
             showButton.attr('disabled', null);
         };
@@ -13380,7 +13829,9 @@ function decryptDES(encrypted, key, iv) {
                 '  <footer><button type="button" data-action="copy-chapter" disabled>Copy chương</button></footer>',
                 '</section>'
             ].join('');
+            localizeTemplate(picker);
             root.appendChild(picker);
+            localizeTemplate(preview);
             root.appendChild(preview);
 
             const rangeInput = picker.querySelector('#ndChapterRangeInput');
@@ -13403,7 +13854,7 @@ function decryptDES(encrypted, key, iv) {
                 number.textContent = String(index + 1);
                 const title = document.createElement('span');
                 title.className = 'nd-chapter-title';
-                title.textContent = String(chapter && chapter.title || chapter && chapter.url || `Chương ${index + 1}`);
+                title.textContent = String(chapter && chapter.title || chapter && chapter.url || ndText('Chương {0}', index + 1));
                 card.append(number, title);
                 fragment.appendChild(card);
             });
@@ -13416,34 +13867,35 @@ function decryptDES(encrypted, key, iv) {
                 const selected = new Set(parsed.indexes);
                 const selectedVipCount = parsed.indexes.filter((index) => chapterIsVip(chapters[index])).length;
                 const vipNotice = selectedVipCount && !container.find('[name="config"] [name="vip"]').prop('checked')
-                    ? ` Có ${selectedVipCount} chương VIP sẽ được bỏ qua vì chưa bật “Tải xuống chương VIP”.`
+                    ? ' ' + ndText('Có {0} chương VIP sẽ được bỏ qua vì chưa bật “Tải xuống chương VIP”.', selectedVipCount)
                     : '';
                 list.querySelectorAll('.nd-chapter-card').forEach((card) => {
                     card.classList.toggle('is-in-range', selected.has(Number(card.dataset.index)));
                 });
 
+                const count = `${parsed.indexes.length}/${chapters.length}`;
                 if (parsed.isAll) {
                     status.dataset.tone = vipNotice ? 'warning' : 'info';
-                    status.textContent = `Đang chọn tất cả ${chapters.length} chương.${vipNotice}`;
-                    container.find('[name="range-summary"]').text(`Tất cả ${chapters.length} chương`);
+                    status.textContent = ndText('Đang chọn tất cả {0} chương.', chapters.length) + vipNotice;
+                    container.find('[name="range-summary"]').text(ndText('Tất cả {0} chương', chapters.length));
                 } else if (!parsed.indexes.length) {
                     status.dataset.tone = 'error';
                     status.textContent = parsed.invalid.length
-                        ? `Không có chương hợp lệ. Kiểm tra: ${parsed.invalid.join(', ')}.`
-                        : 'Không có chương nào được chọn.';
-                    container.find('[name="range-summary"]').text('Phạm vi không hợp lệ');
+                        ? ndText('Không có chương hợp lệ. Kiểm tra: {0}.', parsed.invalid.join(', '))
+                        : ndText('Không có chương nào được chọn.');
+                    container.find('[name="range-summary"]').text(ndText('Phạm vi không hợp lệ'));
                 } else if (parsed.invalid.length) {
                     status.dataset.tone = 'warning';
-                    status.textContent = `Đã chọn ${parsed.indexes.length}/${chapters.length} chương; bỏ qua hoặc giới hạn lại: ${parsed.invalid.join(', ')}.${vipNotice}`;
-                    container.find('[name="range-summary"]').text(`${parsed.indexes.length}/${chapters.length} chương (có cảnh báo)`);
+                    status.textContent = ndText('Đã chọn {0} chương, bỏ qua hoặc giới hạn lại {1}.', count, parsed.invalid.join(', ')) + vipNotice;
+                    container.find('[name="range-summary"]').text(ndText('{0} chương (có cảnh báo)', count));
                 } else if (vipNotice) {
                     status.dataset.tone = 'warning';
-                    status.textContent = `Đã chọn ${parsed.indexes.length}/${chapters.length} chương.${vipNotice}`;
-                    container.find('[name="range-summary"]').text(`${parsed.indexes.length}/${chapters.length} chương`);
+                    status.textContent = ndText('Đã chọn {0} chương.', count) + vipNotice;
+                    container.find('[name="range-summary"]').text(ndText('{0} chương', count));
                 } else {
                     status.dataset.tone = 'success';
-                    status.textContent = `Đã chọn đúng ${parsed.indexes.length}/${chapters.length} chương.`;
-                    container.find('[name="range-summary"]').text(`${parsed.indexes.length}/${chapters.length} chương`);
+                    status.textContent = ndText('Đã chọn {0} chương.', count);
+                    container.find('[name="range-summary"]').text(ndText('{0} chương', count));
                 }
             };
 
@@ -13477,16 +13929,16 @@ function decryptDES(encrypted, key, iv) {
                 const previewState = preview.querySelector('[data-role="preview-state"]');
                 const previewContent = preview.querySelector('[data-role="preview-content"]');
                 preview.classList.add('is-visible');
-                previewTitle.textContent = `${index + 1}. ${chapter.title || 'Chương xem thử'}`;
+                previewTitle.textContent = `${index + 1}. ${chapter.title || ndText('Chương xem thử')}`;
                 previewState.dataset.tone = 'loading';
-                previewState.textContent = 'Đang lấy nội dung chương...';
+                previewState.textContent = ndText('Đang lấy nội dung chương...');
                 previewContent.textContent = '';
                 previewCopyValue = '';
                 copyChapterButton.disabled = true;
-                copyChapterButton.textContent = 'Copy chương';
+                copyChapterButton.textContent = ndText('Copy chương');
                 try {
                     const result = await loadChapterPreview(chapter);
-                    const chapterTitle = String(result.title || chapter.title || 'Chương xem thử').replace(/\s+/g, ' ').trim();
+                    const chapterTitle = String(result.title || chapter.title || ndText('Chương xem thử')).replace(/\s+/g, ' ').trim();
                     const chapterContent = await processChapterContentForOutput(
                         result.content,
                         result.rule || Storage.rule,
@@ -13494,13 +13946,13 @@ function decryptDES(encrypted, key, iv) {
                     );
                     previewTitle.textContent = `${index + 1}. ${chapterTitle}`;
                     previewState.dataset.tone = 'success';
-                    previewState.textContent = 'Đã lấy và xử lý nội dung như file xuất.';
+                    previewState.textContent = ndText('Đã lấy và xử lý nội dung như file xuất.');
                     previewContent.textContent = chapterContent;
                     previewCopyValue = `${chapterTitle}\n${chapterContent}`;
                     copyChapterButton.disabled = false;
                 } catch (error) {
                     previewState.dataset.tone = 'error';
-                    previewState.textContent = `Không lấy được chương: ${error && error.message ? error.message : error}`;
+                    previewState.textContent = ndText('Không lấy được chương: {0}', error && error.message ? error.message : error);
                 }
             };
             picker.addEventListener('click', async (event) => {
@@ -13514,7 +13966,7 @@ function decryptDES(encrypted, key, iv) {
                     list.querySelectorAll('.nd-chapter-card.is-preview-selected').forEach((node) => node.classList.remove('is-preview-selected'));
                     card.classList.add('is-preview-selected');
                     previewButton.hidden = false;
-                    previewButton.textContent = `Lấy thử chap ${previewIndex + 1}`;
+                    previewButton.textContent = ndText('Lấy thử chap {0}', previewIndex + 1);
                     if (event.detail >= 2) await openChapterPreview(previewIndex);
                     return;
                 }
@@ -13534,16 +13986,17 @@ function decryptDES(encrypted, key, iv) {
                 if (event.target.closest('[data-action="copy-chapter"]') && previewCopyValue) {
                     try {
                         await copyTextToClipboard(previewCopyValue);
-                        copyChapterButton.textContent = 'Đã copy';
+                        copyChapterButton.textContent = ndText('Đã copy');
                         window.setTimeout(() => {
-                            copyChapterButton.textContent = 'Copy chương';
+                            copyChapterButton.textContent = ndText('Copy chương');
                         }, 1200);
                     } catch (error) {
                         preview.querySelector('[data-role="preview-state"]').dataset.tone = 'error';
-                        preview.querySelector('[data-role="preview-state"]').textContent = `Không copy được: ${error && error.message ? error.message : error}`;
+                        preview.querySelector('[data-role="preview-state"]').textContent = ndText('Không copy được: {0}', error && error.message ? error.message : error);
                     }
                 }
             });
+            picker.addEventListener('nd-language-change', updateSelection);
             rangeInput.addEventListener('input', updateSelection);
             container.find('[name="config"] [name="vip"]').off('change.ndChapterPicker').on('change.ndChapterPicker', updateSelection);
             container.find('[name="open-chapter-picker"]').off('click.ndChapterPicker').on('click.ndChapterPicker', () => {
@@ -13562,7 +14015,7 @@ function decryptDES(encrypted, key, iv) {
         }
         updateNovelDownloaderLauncherVisibility();
         window.setTimeout(maybeShowNovelDownloaderVersionNotice, 0);
-        container.find('input,select,textarea').attr('disabled', 'disabled');
+        container.find('input,select,textarea').not('[name="uiLanguage"]').attr('disabled', 'disabled');
         container.find('[name="config"]').find('input,select,textarea').on('change', function (e) {
             const { name } = e.target;
             let value = e.target.type === 'checkbox' ? e.target.checked : e.target.type === 'number' ? (e.target.value || this.placeholder) * 1 : (e.target.value || e.target.placeholder);
@@ -13572,6 +14025,17 @@ function decryptDES(encrypted, key, iv) {
             }
             Config[name] = value;
             GM_setValue('config', Config);
+            if (name === 'uiLanguage') {
+                uiLanguage = resolveUiLanguage(value);
+                uiRoot.querySelectorAll('[data-nd-localized]').forEach((panel) => {
+                    panel.dispatchEvent(new Event('nd-language-change'));
+                });
+                toggleAdvancedConfig(true);
+                if (chapters) syncConsoleButtons();
+                syncCustomRuleEditorUi(container);
+                updateDownloadDirUI();
+                container.find('[name="mode"]').text(ndText(Storage.mode === 1 ? 'Chế độ mục lục' : 'Chế độ chương'));
+            }
             if (['retry', 'thread', 'timeout'].includes(name)) {
                 xhr.storage.config.set(name, value);
             }
@@ -13592,7 +14056,7 @@ function decryptDES(encrypted, key, iv) {
         const downloadDirStorageKey = fileSave.getDirHandleStorageKey();
 
         function updateDownloadDirUI() {
-            const display = Storage.downloadDirHandle ? (Storage.downloadDirHandle.name || '...') : 'Mặc định trình duyệt';
+            const display = Storage.downloadDirHandle ? (Storage.downloadDirHandle.name || '...') : ndText('Mặc định trình duyệt');
             container.find('[name="downloadDirDisplay"]').val(display);
 
             const rememberLabel = container.find('label:has([name="rememberDownloadDir"])');
@@ -13625,19 +14089,19 @@ function decryptDES(encrypted, key, iv) {
                     remember: container.find('[name="rememberDownloadDir"]').prop('checked')
                 });
                 if (!result.ok) {
-                    alert(result.message);
+                    alert(ndText(result.message));
                     return;
                 }
                 Storage.downloadDirHandle = result.handle;
                 updateDownloadDirUI();
-                ndShowToast(result.message, result.toastType, result.toastDuration);
+                ndShowToast(ndText(result.message), result.toastType, result.toastDuration);
             } catch (e) {
                 if (e && e.name === 'AbortError') {
                     console.log('User cancelled directory picker');
-                    ndShowToast('Đã hủy chọn thư mục.', 'info', 1800);
+                    ndShowToast(ndText('Đã hủy chọn thư mục.'), 'info', 1800);
                 } else {
                     console.warn('Chọn thư mục bị huỷ hoặc lỗi', e);
-                    ndShowToast('Lỗi khi chọn thư mục: ' + (e && e.message ? e.message : e), 'error', 5000);
+                    ndShowToast(ndText('Lỗi khi chọn thư mục:') + ' ' + (e && e.message ? e.message : e), 'error', 5000);
                 }
             }
         });
@@ -13649,7 +14113,7 @@ function decryptDES(encrypted, key, iv) {
 
             Config.rememberDownloadDir = isChecked;
             GM_setValue('config', Config);
-            ndShowToast(isChecked ? 'Đã bật "Ghi nhớ thư mục".' : 'Đã tắt "Ghi nhớ thư mục".', 'info', 2500);
+            ndShowToast(isChecked ? ndText('Đã bật "Ghi nhớ thư mục".') : ndText('Đã tắt "Ghi nhớ thư mục".'), 'info', 2500);
 
             if (isChecked) {
                 if (Storage.downloadDirHandle && storageKey) {
@@ -13657,7 +14121,7 @@ function decryptDES(encrypted, key, iv) {
                         await fileSave.saveDirHandle(Storage.downloadDirHandle, storageKey);
                     } catch (error) {
                         console.warn('saveDirHandle lỗi:', error);
-                        ndShowToast('Không thể lưu ghi nhớ thư mục.', 'warning', 3000);
+                        ndShowToast(ndText('Không thể lưu ghi nhớ thư mục.'), 'warning', 3000);
                     }
                 }
             } else if (storageKey) {
@@ -13682,7 +14146,7 @@ function decryptDES(encrypted, key, iv) {
                     .filter((chapter) => chapter && (Config.vip || !chapterIsVip(chapter)))
                     .length;
                 if (!downloadableCount) {
-                    ndShowToast('Phạm vi chưa có chương có thể tải. Kiểm tra phạm vi hoặc bật tải chương VIP.', 'error', 4500);
+                    ndShowToast(ndText('Phạm vi chưa có chương có thể tải. Kiểm tra phạm vi hoặc bật tải chương VIP.'), 'error', 4500);
                     container.find('[name="open-chapter-picker"]').trigger('click');
                     return;
                 }
@@ -14021,18 +14485,18 @@ function decryptDES(encrypted, key, iv) {
                             if (Storage.audio) Storage.audio.pause();
                             if (Storage.title) document.title = Storage.title;
                             await finishDownloadManagerTask('cancelled');
-                            ndShowToast('Đã hủy task tải xuống.', 'info', 2500);
+                            ndShowToast(ndText('Đã hủy task tải xuống.'), 'info', 2500);
                         },
                         retry: async () => {
                             if (downloadManagerTaskId) {
-                                ndShowToast('Đang có task tải xuống trong phiên này.', 'warning', 2500);
+                                ndShowToast(ndText('Đang có task tải xuống trong phiên này.'), 'warning', 2500);
                                 return;
                             }
                             const button = container.find(`[name="download"][format="${format}"]`).get(0);
                             if (button && !button.disabled) {
                                 button.click();
                             } else {
-                                ndShowToast('Retry chỉ khả dụng khi nút tải đã sẵn sàng.', 'warning', 2500);
+                                ndShowToast(ndText('Retry chỉ khả dụng khi nút tải đã sẵn sàng.'), 'warning', 2500);
                             }
                         }
                     });
@@ -14047,7 +14511,7 @@ function decryptDES(encrypted, key, iv) {
                 if (activeSessionTasks.length) {
                     const activeTitle = activeSessionTasks[0].bookTitle || activeSessionTasks[0].domain || 'một truyện khác';
                     const choice = await showCustomConfirm(
-                        `Đang tải "${activeTitle}" trong tab khác.\n\nNên thêm truyện này vào hàng chờ để giảm nguy cơ website giới hạn hoặc khóa truy cập.`,
+                        ndText('Đang tải "{0}" trong tab khác. Thêm vào hàng chờ để giảm nguy cơ bị giới hạn truy cập.', activeTitle),
                         ['Thêm vào hàng chờ', 'Tải song song'],
                         { buttonClasses: ['safe', 'primary'] }
                     );
@@ -14060,10 +14524,10 @@ function decryptDES(encrypted, key, iv) {
                         parallelDownload: true,
                         downloadStartedAt: new Date().toISOString()
                     });
-                    ndShowToast('Đã chọn tải song song với task đang chạy.', 'warning', 3500);
+                    ndShowToast(ndText('Đã chọn tải song song với task đang chạy.'), 'warning', 3500);
                 } else {
                     if (activeSessionTasks.length) {
-                        ndShowToast('Đã thêm truyện vào hàng chờ. Tab này sẽ tự tải khi tới lượt.', 'info', 4500);
+                        ndShowToast(ndText('Đã thêm truyện vào hàng chờ. Tab này sẽ tự tải khi tới lượt.'), 'info', 4500);
                     }
                     const acquiredTurn = await waitForDownloadSessionTurn();
                     if (!acquiredTurn) {
@@ -14072,7 +14536,7 @@ function decryptDES(encrypted, key, iv) {
                         return;
                     }
                     if (activeSessionTasks.length) {
-                        ndShowToast('Đã tới lượt, bắt đầu tải truyện.', 'success', 3000);
+                        ndShowToast(ndText('Đã tới lượt, bắt đầu tải truyện.'), 'success', 3000);
                     }
                 }
             } catch (error) {
@@ -14094,7 +14558,7 @@ function decryptDES(encrypted, key, iv) {
                 if (failedChapters.length > 0 && !force) {
                     console.warn(`%cPhát hiện ${failedChapters.length} chương tải thất bại. Quá trình tạo file sẽ bị tạm dừng.`, "color: red; font-weight: bold;");
                     console.warn('Các chương lỗi:', failedChapters.map(c => c.url));
-                    alert(`Tải xuống hoàn tất nhưng có ${failedChapters.length} chương bị lỗi.\n\nBạn có thể thử nhấn nút "Tải xuống" lại để thử lại các chương lỗi, hoặc nhấn "Buộc lưu" để tạo file với các chương đã tải thành công.`);
+                    alert(ndText('Có {0} chương bị lỗi. Bấm tải lại để thử các chương lỗi hoặc chọn Buộc lưu để lưu các chương đã tải.', failedChapters.length));
                     await finishDownloadManagerTask('failed', {
                         errorSummary: `${failedChapters.length} chương tải thất bại`
                     });
@@ -14867,7 +15331,7 @@ function decryptDES(encrypted, key, iv) {
             let loadedChapters = [];
             let loadedVipChapters = [];
             if (Storage.mode === 1) {
-                container.find('[name="info"]>[name="mode"]').text('Chế độ mục lục');
+                container.find('[name="info"]>[name="mode"]').text(ndText('Chế độ mục lục'));
                 $('.novel-downloader-style-chapter').remove();
                 const styleChapter = '[novel-downloader-chapter]:before{display:none;}';
                 $('<style class="novel-downloader-style-chapter">').text(styleChapter).attr('media', 'max-width: 1px').appendTo('head');
@@ -14897,7 +15361,7 @@ function decryptDES(encrypted, key, iv) {
                 loadedVipChapters = [].concat(loadedVipChapters || []);
                 if (typeof Storage.rule.volume === 'function' && Storage.rule.volume.length > 1) loadedChapters = await Storage.rule.volume(document, loadedChapters);
             } else if (Storage.mode === 2) {
-                container.find('[name="info"]>[name="mode"]').text('Chế độ chương');
+                container.find('[name="info"]>[name="mode"]').text(ndText('Chế độ chương'));
                 loadedChapters = [window.location.href];
             }
             if (typeof Storage.rule.getChapters === 'function') loadedChapters = await Storage.rule.getChapters(document);
@@ -14957,16 +15421,17 @@ function decryptDES(encrypted, key, iv) {
         const runRefreshAction = async (button, loadingText, action, successText) => {
             if (!button || button.disabled) return;
             const originalText = button.textContent;
+            const originalNodes = Array.from(button.childNodes);
             button.disabled = true;
-            button.textContent = loadingText;
+            button.textContent = ndText(loadingText);
             try {
                 await action();
-                ndShowToast(successText, 'success', 2500);
+                ndShowToast(ndText(successText), 'success', 2500);
             } catch (error) {
                 console.error(`[ND] ${originalText} thất bại:`, error);
-                ndShowToast(`${originalText} thất bại: ${error && error.message ? error.message : error}`, 'error', 4500);
+                ndShowToast(ndText('{0} thất bại: {1}', originalText, error && error.message ? error.message : error), 'error', 4500);
             } finally {
-                button.textContent = originalText;
+                button.replaceChildren(...originalNodes);
                 button.disabled = false;
             }
         };
@@ -14996,7 +15461,7 @@ function decryptDES(encrypted, key, iv) {
                 updateMainProgress(chaptersDownloaded.length, chapters.length);
                 initializeChapterPicker();
             },
-            `Đã lấy lại danh sách chương.`
+            'Đã lấy lại danh sách chương.'
         );
 
         if (!pendingResumeData && !pendingResumeTaskId && !options.resumeRequest) {
@@ -15018,7 +15483,7 @@ function decryptDES(encrypted, key, iv) {
             const currentResumeUrl = normalizeDownloadResumeUrl(window.location.href);
             if (resumeSourceUrl && resumeSourceUrl !== currentResumeUrl) {
                 console.warn(`[ND] Bỏ qua dữ liệu tải dở vì URL nguồn không khớp. saved=${resumeSourceUrl}, current=${currentResumeUrl}`);
-                ndShowToast('Bỏ qua dữ liệu tải dở vì không cùng URL truyện.', 'warning', 3500);
+                ndShowToast(ndText('Bỏ qua dữ liệu tải dở vì không cùng URL truyện.'), 'warning', 3500);
                 pendingResumeData = null;
                 pendingResumeTaskId = null;
             }
@@ -15035,7 +15500,7 @@ function decryptDES(encrypted, key, iv) {
                 container.find(`[name="info"] [name="${name}"]`).first().val(Storage.book[name] || '');
             }
             console.log(`[ND] Đã nạp dữ liệu tiếp tục task ${pendingResumeTaskId}: ${chaptersDownloaded.length}/${chapters.length} chương đã có nội dung.`);
-            ndShowToast(`Tiếp tục tải: đã có ${chaptersDownloaded.length}/${chapters.length} chương.`, 'info', 3000);
+            ndShowToast(ndText('Tiếp tục tải: đã có {0} chương.', `${chaptersDownloaded.length}/${chapters.length}`), 'info', 3000);
         }
         updateMainProgress(chaptersDownloaded.length, chapters.length);
         initializeChapterPicker();
@@ -15082,7 +15547,7 @@ function decryptDES(encrypted, key, iv) {
     GM_registerMenuCommand("Download Novel", () => {
         openNovelDownloaderUiFromEntry();
     }, 'N');
-    GM_registerMenuCommand('Quản lý tải xuống', () => {
+    GM_registerMenuCommand(ndText('Quản lý tải xuống'), () => {
         openNovelDownloaderManagerUi();
     }, 'S');
 
@@ -15161,7 +15626,7 @@ function decryptDES(encrypted, key, iv) {
             let all = [
                 `Tên sách: ${title}`,
                 Storage.book.writer ? `Tác giả: ${writer}` : '',
-                Storage.book.intro ? `Giới thiệu: ${Storage.book.intro}` : '',
+                Config.includeIntro !== false && Storage.book.intro ? `Giới thiệu: ${Storage.book.intro}` : '',
                 Config.reference ? 'Lưu ý trước khi đọc: Cuốn sách này được sản xuất bởi user script NovelDownloader' : '',
                 Config.reference ? 'User script được bổ sung và nâng cấp bởi QB. ' : '',
                 Config.reference ? `Địa chỉ nguồn: ${window.location.href}` : '',
@@ -15372,7 +15837,7 @@ function decryptDES(encrypted, key, iv) {
             files[`${String(0).padStart(length, '0')}-Thong-tin-truyen.txt`] = [
                 `Tên sách: ${title}`,
                 Storage.book.writer ? `Tác giả: ${Storage.book.writer}` : '',
-                Storage.book.intro ? `Giới thiệu: ${Storage.book.intro}` : '',
+                Config.includeIntro !== false && Storage.book.intro ? `Giới thiệu: ${Storage.book.intro}` : '',
                 ...(Config.reference ? getDownloadCreditLines(credit) : []),
             ].filter((i) => i).join('\n');
 
@@ -15637,7 +16102,7 @@ function decryptDES(encrypted, key, iv) {
             const buttonClasses = options.buttonClasses || ['primary', 'secondary', 'default'];
             buttons.forEach((btnText, index) => {
                 const btn = document.createElement('button');
-                btn.textContent = btnText;
+                btn.textContent = ndText(btnText);
                 btn.className = buttonClasses[index] || 'default';
                 btn.onclick = () => {
                     overlay.remove();
@@ -15673,10 +16138,11 @@ function decryptDES(encrypted, key, iv) {
             name,
             dirHandle: Storage.downloadDirHandle,
             confirmOverwrite: (fileName) => showCustomConfirm(
-                `Tệp "${fileName}" đã tồn tại. Bạn muốn làm gì?`,
+                ndText('Tệp "{0}" đã tồn tại. Bạn muốn làm gì?', fileName),
                 ['Ghi đè', 'Đổi tên', 'Hủy']
             ),
             toast: ndShowToast,
+            translate: ndText,
             saveAsFallback: saveAs
         });
     }

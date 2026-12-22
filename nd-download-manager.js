@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name        nd-download-manager
-// @version     1.0.9
+// @version     1.0.10
 // @include     *
 // ==/UserScript==
 /* eslint-env browser */
@@ -93,6 +93,10 @@
         return window.NDNovelDownloaderUI
             || (typeof unsafeWindow !== 'undefined' && unsafeWindow.NDNovelDownloaderUI)
             || null;
+    }
+
+    function t(text) {
+        return getMainUiApi()?.ndText?.(text) ?? text;
     }
 
     function notifyMainUiStateChanged() {
@@ -280,7 +284,7 @@
     function flashButton(button, text) {
         if (!button) return;
         const oldText = button.textContent;
-        button.textContent = text;
+        button.textContent = t(text);
         window.setTimeout(() => {
             button.textContent = oldText;
         }, 1000);
@@ -739,6 +743,7 @@
                 </div>
             </div>
         `;
+        getMainUiApi()?.localizeTemplate?.(overlay);
         uiRoot.appendChild(overlay);
 
         const findTask = async (id) => {
@@ -749,21 +754,21 @@
         const renderActions = (task, location, runtime) => {
             const errors = taskErrors(task);
             const buttons = [
-                `<button type="button" data-action="copy-summary" data-task-id="${escapeHtml(task.id)}">Copy summary</button>`
+                `<button type="button" data-action="copy-summary" data-task-id="${escapeHtml(task.id)}">${t('Copy summary')}</button>`
             ];
             if (errors.length) {
-                buttons.push(`<button type="button" data-action="copy-errors" data-task-id="${escapeHtml(task.id)}">Copy lỗi (${errors.length})</button>`);
+                buttons.push(`<button type="button" data-action="copy-errors" data-task-id="${escapeHtml(task.id)}">${t('Copy lỗi')} (${errors.length})</button>`);
             }
             if (location === 'queue' && TaskManager.hasRuntimeAction(task.id, 'cancel')) {
-                buttons.push(`<button type="button" data-action="cancel-task" data-task-id="${escapeHtml(task.id)}">Hủy</button>`);
+                buttons.push(`<button type="button" data-action="cancel-task" data-task-id="${escapeHtml(task.id)}">${t('Hủy')}</button>`);
             } else if (location === 'queue') {
-                buttons.push(`<button type="button" data-action="delete-task" data-task-id="${escapeHtml(task.id)}">Xóa</button>`);
+                buttons.push(`<button type="button" data-action="delete-task" data-task-id="${escapeHtml(task.id)}">${t('Xóa')}</button>`);
             }
             if (TaskManager.hasRuntimeAction(task.id, 'retry')) {
-                buttons.push(`<button type="button" data-action="retry-task" data-task-id="${escapeHtml(task.id)}">Retry</button>`);
+                buttons.push(`<button type="button" data-action="retry-task" data-task-id="${escapeHtml(task.id)}">${t('Retry')}</button>`);
             }
             if (location === 'queue' && !TaskManager.hasRuntimeAction(task.id, 'cancel') && !runtime && task.meta && task.meta.resumeAvailable) {
-                buttons.push(`<button type="button" data-action="resume-task" data-task-id="${escapeHtml(task.id)}">Tiếp tục</button>`);
+                buttons.push(`<button type="button" data-action="resume-task" data-task-id="${escapeHtml(task.id)}">${t('Tiếp tục')}</button>`);
             }
             return `<div class="nd-manager-actions">${buttons.join('')}</div>`;
         };
@@ -774,20 +779,20 @@
             const statusText = !runtime && task.status === 'downloading'
                 ? 'Chờ tiếp tục'
                 : formatStatus(task.status);
-            const progressText = `${progress.completed} / ${progress.total}${progress.failed ? `, lỗi ${progress.failed}` : ''}`;
+            const progressText = `${progress.completed} / ${progress.total}${progress.failed ? `, ${t('lỗi')} ${progress.failed}` : ''}`;
             const timeText = location === 'history'
-                ? `Kết thúc: ${formatDateTime(task.finishedAt)}`
-                : `Cập nhật: ${formatDateTime(task.updatedAt)}`;
+                ? `${t('Kết thúc:')} ${formatDateTime(task.finishedAt)}`
+                : `${t('Cập nhật:')} ${formatDateTime(task.updatedAt)}`;
             return `
                 <div class="nd-manager-item" data-task-id="${escapeHtml(task.id)}">
                     <div class="nd-manager-title">${escapeHtml(task.bookTitle)}</div>
-                    <div class="nd-manager-meta">Trang: ${escapeHtml(task.domain)}${task.format ? ` - ${escapeHtml(task.format)}` : ''}</div>
+                    <div class="nd-manager-meta">${t('Trang:')} ${escapeHtml(task.domain)}${task.format ? ` - ${escapeHtml(task.format)}` : ''}</div>
                     <div class="nd-manager-progress">
                         <progress value="${progress.completed}" max="${progress.total || 1}"></progress>
                         <span>${escapeHtml(progressText)}</span>
                     </div>
-                    <div class="nd-manager-status">Trạng thái: ${escapeHtml(statusText)}${timeText ? ` - ${escapeHtml(timeText)}` : ''}</div>
-                    ${errors.length ? `<div class="nd-manager-errors">Lỗi gần nhất: ${escapeHtml(errors[errors.length - 1].message || errors[errors.length - 1].url)}</div>` : ''}
+                    <div class="nd-manager-status">${t('Trạng thái:')} ${escapeHtml(t(statusText))}${timeText ? ` - ${escapeHtml(timeText)}` : ''}</div>
+                    ${errors.length ? `<div class="nd-manager-errors">${t('Lỗi gần nhất:')} ${escapeHtml(errors[errors.length - 1].message || errors[errors.length - 1].url)}</div>` : ''}
                     ${renderActions(task, location, runtime)}
                 </div>
             `;
@@ -799,7 +804,7 @@
             const sequence = ++renderSequence;
             const queueList = overlay.querySelector('#nd-queue-list');
             if (!state.queue || state.queue.length === 0) {
-                queueList.innerHTML = 'Chưa có gì trong hàng đợi.';
+                queueList.innerHTML = t('Chưa có gì trong hàng đợi.');
             } else {
                 state.queue.forEach((task) => {
                     if (!task || !task.id || runtimeListenerTaskIds.has(task.id)) return;
@@ -833,10 +838,10 @@
 
             const historyList = overlay.querySelector('#nd-history-list');
             if (!state.history || state.history.length === 0) {
-                historyList.innerHTML = 'Chưa có lịch sử.';
+                historyList.innerHTML = t('Chưa có lịch sử.');
             } else {
                 historyList.innerHTML = `
-                    <div class="nd-manager-toolbar"><button type="button" data-action="clear-history">Xóa lịch sử</button></div>
+                    <div class="nd-manager-toolbar"><button type="button" data-action="clear-history">${t('Xóa lịch sử')}</button></div>
                     ${state.history.map(task => renderTask(task, 'history')).join('')}
                 `;
             }
@@ -881,7 +886,7 @@
                     const handled = await TaskManager.runRuntimeAction(task.id, 'cancel', task);
                     if (!handled) await TaskManager.finishTask(task.id, 'cancelled');
                 } else if (action === 'delete-task') {
-                    if (!window.confirm('Xóa task này khỏi Đang tải & Đang chờ?')) return;
+                    if (!window.confirm(t('Xóa task này khỏi Đang tải & Đang chờ?'))) return;
                     await TaskManager.removeTask(task.id);
                 } else if (action === 'retry-task') {
                     const handled = await TaskManager.runRuntimeAction(task.id, 'retry', task);
@@ -924,6 +929,9 @@
             syncSettingsUI(overlay);
         });
 
+        overlay.addEventListener('nd-language-change', () => {
+            TaskManager.getState().then(renderUI).catch(console.error);
+        });
         const initialState = await TaskManager.getState();
         await renderUI(initialState);
         notifyMainUiStateChanged();

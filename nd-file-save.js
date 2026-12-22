@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name        nd-file-save
-// @version     1.0.0
+// @version     1.0.1
 // @include     *
 // ==/UserScript==
 /* eslint-env browser */
@@ -211,30 +211,30 @@
         return { ok: true, action, finalName };
     }
 
-    async function saveContent({ content, name, dirHandle, confirmOverwrite, toast, saveAsFallback }) {
+    async function saveContent({ content, name, dirHandle, confirmOverwrite, toast, saveAsFallback, translate = (text) => text }) {
         const showToast = typeof toast === 'function' ? toast : function () {};
         if (dirHandle) {
             try {
                 const result = await writeToDirectory({ dirHandle, content, name, confirmOverwrite });
                 if (result.action === 'cancel') {
-                    showToast(`Đã hủy lưu tệp: ${name}`, 'info', 3000);
+                    showToast(translate('Đã hủy lưu tệp:') + ' ' + name, 'info', 3000);
                     return result;
                 }
                 if (result.action === 'overwrite') {
-                    showToast(`Đã ghi đè tệp: ${result.finalName}`, 'success', 4500);
+                    showToast(translate('Đã ghi đè tệp:') + ' ' + result.finalName, 'success', 4500);
                 } else if (result.action === 'rename') {
-                    showToast(`Đã lưu tệp với tên mới: ${result.finalName}`, 'success', 4500);
+                    showToast(translate('Đã lưu tệp với tên mới:') + ' ' + result.finalName, 'success', 4500);
                 } else {
-                    showToast('Đã lưu vào thư mục đã chọn: ' + (dirHandle.name ? `${dirHandle.name}/` : '') + result.finalName, 'success', 4500);
+                    showToast(translate('Đã lưu vào thư mục đã chọn:') + ' ' + (dirHandle.name ? `${dirHandle.name}/` : '') + result.finalName, 'success', 4500);
                 }
                 return result;
             } catch (error) {
                 console.warn('Lỗi khi ghi bằng File System API, chuyển sang saveAs', error);
-                showToast(`Lỗi: ${error.message}. Chuyển sang chế độ tải xuống mặc định.`, 'error', 5000);
+                showToast(`${translate('Lỗi')}: ${error.message}. ${translate('Chuyển sang chế độ tải xuống mặc định.')}`, 'error', 5000);
             }
         }
 
-        showToast('Mở hộp lưu của trình duyệt (Save As)...', 'info', 2500);
+        showToast(translate('Mở hộp lưu của trình duyệt (Save As)...'), 'info', 2500);
         saveAsFallback(content, name);
         return { ok: true, action: 'fallback', finalName: name };
     }

@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name        nd-rule-editor
-// @version     1.1.0
+// @version     1.1.1
 // @include     *
 // ==/UserScript==
 /* eslint-env browser */
@@ -10,7 +10,7 @@
 
     if (window.NDRuleEditor && window.NDRuleEditor.__installed) return;
 
-    const VERSION = '1.1.0';
+    const VERSION = '1.1.1';
     const UI_HOST_ID = 'novel-downloader-shadow-host';
     const OVERLAY_ID = 'ndRuleEditorOverlay';
     const STYLE_ID = 'ndRuleEditorStyle';
@@ -21,6 +21,11 @@
 
     let state = null;
     let activeOptions = {};
+
+    function t(text, ...args) {
+        return activeOptions.translate?.(text, ...args) ?? text.replace(/\{(\d+)\}/g, (_, i) => args[i]);
+    }
+
     let autosaveTimer = null;
     let saveStateLabelTimer = null;
 
@@ -562,11 +567,11 @@ cover: '.book-cover img',`
         const root = getUiRoot(false);
         const node = root && root.querySelector(`#${OVERLAY_ID} [data-role="save-state"]`);
         if (!node) return;
-        node.textContent = text;
+        node.textContent = t(text);
         window.clearTimeout(saveStateLabelTimer);
         if (text === 'Đã lưu' || text === 'Đã áp dụng') {
             saveStateLabelTimer = window.setTimeout(() => {
-                if (node.textContent === text) node.textContent = '';
+                if (node.textContent === t(text)) node.textContent = '';
             }, 2200);
         }
     }
@@ -979,6 +984,7 @@ cover: '.book-cover img',`
             '  </div>',
             '</div>'
         ].join('');
+        activeOptions.localizeTemplate?.(overlay);
         overlay.addEventListener('click', handleOverlayClick);
         overlay.addEventListener('input', handleOverlayInput);
         overlay.addEventListener('change', handleOverlayChange);
@@ -1008,13 +1014,13 @@ cover: '.book-cover img',`
         const fullscreenButton = overlay.querySelector('[data-action="toggle-fullscreen"]');
         if (sidebarButton) {
             sidebarButton.innerHTML = ui.sidebarCollapsed ? '&gt;' : '&lt;';
-            sidebarButton.title = ui.sidebarCollapsed ? 'Mở danh sách rule' : 'Thu gọn danh sách rule';
+            sidebarButton.title = t(ui.sidebarCollapsed ? 'Mở danh sách rule' : 'Thu gọn danh sách rule');
         }
         if (toolsButton) {
             toolsButton.innerHTML = ui.toolsCollapsed ? '&lt;' : '&gt;';
-            toolsButton.title = ui.toolsCollapsed ? 'Mở công cụ' : 'Thu gọn công cụ';
+            toolsButton.title = t(ui.toolsCollapsed ? 'Mở công cụ' : 'Thu gọn công cụ');
         }
-        if (fullscreenButton) fullscreenButton.textContent = ui.fullscreen ? 'Thu nhỏ' : 'Toàn màn hình';
+        if (fullscreenButton) fullscreenButton.textContent = t(ui.fullscreen ? 'Thu nhỏ' : 'Toàn màn hình');
     }
 
     function renderSidebar(overlay, options = {}) {
@@ -1022,10 +1028,10 @@ cover: '.book-cover img',`
         const query = options.query !== undefined ? options.query : (sidebar.querySelector('[name="rule-search"]')?.value || '');
         const rules = state.rules.filter(rule => !query || rule.name.toLowerCase().includes(query.toLowerCase()) || rule.code.toLowerCase().includes(query.toLowerCase()));
         sidebar.innerHTML = [
-            '<button type="button" class="primary" data-action="new-rule">Tạo rule</button>',
-            '<input type="search" name="rule-search" placeholder="Tìm rule tự tạo..." value="' + escapeHtml(query) + '">',
-            rules.length ? `<div class="nd-rule-list">${rules.map(renderRuleListItem).join('')}</div>` : '<div class="nd-rule-empty">Chưa có rule nào.</div>',
-            '<div class="nd-rule-help">Rule đang bật sẽ được gom vào <code>Config.customize</code> khi bấm <b>Áp dụng</b>.</div>'
+            `<button type="button" class="primary" data-action="new-rule">${t('Tạo rule')}</button>`,
+            `<input type="search" name="rule-search" placeholder="${t('Tìm rule tự tạo...')}" value="` + escapeHtml(query) + '">',
+            rules.length ? `<div class="nd-rule-list">${rules.map(renderRuleListItem).join('')}</div>` : `<div class="nd-rule-empty">${t('Chưa có rule nào.')}</div>`,
+            `<div class="nd-rule-help">${t('Rule đang bật sẽ được gom vào')} <code>Config.customize</code> ${t('khi bấm')} <b>${t('Áp dụng')}</b>.</div>`
         ].join('');
     }
 
@@ -1037,7 +1043,7 @@ cover: '.book-cover img',`
         return [
             `<div class="nd-rule-item ${rule.id === state.activeId ? 'active' : ''}" data-rule-id="${escapeHtml(rule.id)}">`,
             `  <div class="nd-rule-item-title">${escapeHtml(rule.name || 'Rule')}</div>`,
-            `  <div class="nd-rule-item-meta">${rule.enabled ? 'Bật' : 'Tắt'} · ${escapeHtml(statusText)}</div>`,
+            `  <div class="nd-rule-item-meta">${t(rule.enabled ? 'Bật' : 'Tắt')} · ${escapeHtml(t(statusText))}</div>`,
             '</div>'
         ].join('');
     }
@@ -1048,37 +1054,37 @@ cover: '.book-cover img',`
         if (!rule) {
             main.innerHTML = [
                 '<div class="nd-rule-toolbar">',
-                '  <button type="button" class="primary" data-action="new-rule">Tạo rule đầu tiên</button>',
-                '  <button type="button" data-action="import-json">Import JSON</button>',
+                `  <button type="button" class="primary" data-action="new-rule">${t('Tạo rule đầu tiên')}</button>`,
+                `  <button type="button" data-action="import-json">${t('Import JSON')}</button>`,
                 '</div>',
-                '<div class="nd-rule-empty" style="margin:12px;">Chưa có rule. Tạo rule mới hoặc import rule cũ.</div>'
+                `<div class="nd-rule-empty" style="margin:12px;">${t('Chưa có rule. Tạo rule mới hoặc import rule cũ.')}</div>`
             ].join('');
             return;
         }
         const validation = rule.lastValidation;
         const statusClass = validation ? validation.ok ? 'ok' : 'error' : '';
         const statusText = validation
-            ? `${!validation.ok && validation.errorLine ? `Dòng ${validation.errorLine}${validation.errorColumn ? `, cột ${validation.errorColumn}` : ''}: ` : ''}${validation.message}${validation.warnings && validation.warnings.length ? `\nCảnh báo:\n- ${validation.warnings.join('\n- ')}` : ''}`
+            ? `${!validation.ok && validation.errorLine ? `${t('Dòng')} ${validation.errorLine}${validation.errorColumn ? `, ${t('cột')} ${validation.errorColumn}` : ''}: ` : ''}${t(validation.message)}${validation.warnings && validation.warnings.length ? `\n${t('Cảnh báo:')}\n- ${validation.warnings.map(item => t(item)).join('\n- ')}` : ''}`
             : 'Chưa kiểm tra.';
         main.innerHTML = [
             '<div class="nd-rule-toolbar">',
             '  <div class="nd-rule-editor-meta">',
-            `    <input class="nd-rule-name" name="rule-name" value="${escapeHtml(rule.name || '')}" placeholder="Tên rule">`,
-            '    <label class="nd-rule-switch"><input type="checkbox" name="rule-enabled"' + (rule.enabled ? ' checked' : '') + '> Bật</label>',
+            `    <input class="nd-rule-name" name="rule-name" value="${escapeHtml(rule.name || '')}" placeholder="${t('Tên rule')}">`,
+            '    <label class="nd-rule-switch"><input type="checkbox" name="rule-enabled"' + (rule.enabled ? ' checked' : '') + `> ${t('Bật')}</label>`,
             '  </div>',
             '  <span class="nd-rule-spacer"></span>',
-            '  <button type="button" data-action="validate-rule">Kiểm tra</button>',
-            '  <button type="button" data-action="format-code" title="Shift+Alt+F">Format Code</button>',
-            '  <button type="button" class="primary" data-action="apply-rules">Áp dụng</button>',
-            '  <button type="button" data-action="copy-rule">Copy</button>',
-            '  <button type="button" class="danger" data-action="delete-rule">Xóa</button>',
+            `  <button type="button" data-action="validate-rule">${t('Kiểm tra')}</button>`,
+            `  <button type="button" data-action="format-code" title="Shift+Alt+F">${t('Format Code')}</button>`,
+            `  <button type="button" class="primary" data-action="apply-rules">${t('Áp dụng')}</button>`,
+            `  <button type="button" data-action="copy-rule">${t('Copy')}</button>`,
+            `  <button type="button" class="danger" data-action="delete-rule">${t('Xóa')}</button>`,
             '</div>',
             '  <div class="nd-code-editor" data-role="code-editor">',
             '    <pre class="nd-code-highlight" data-role="code-highlight" aria-hidden="true"><code></code></pre>',
-            `    <textarea class="nd-code-input" name="rule-code" spellcheck="false" wrap="off" aria-label="Code rule">${escapeHtml(rule.code || '')}</textarea>`,
-            '    <div class="nd-code-find" data-role="code-find"><input type="search" name="code-find" autocomplete="off" placeholder="Tìm trong rule"><span data-role="find-count">0/0</span><button type="button" data-action="find-previous" title="Kết quả trước">&#8593;</button><button type="button" data-action="find-next" title="Kết quả sau">&#8595;</button><button type="button" data-action="close-find" title="Đóng">x</button></div>',
+            `    <textarea class="nd-code-input" name="rule-code" spellcheck="false" wrap="off" aria-label="${t('Code rule')}">${escapeHtml(rule.code || '')}</textarea>`,
+            `    <div class="nd-code-find" data-role="code-find"><input type="search" name="code-find" autocomplete="off" placeholder="${t('Tìm trong rule')}"><span data-role="find-count">0/0</span><button type="button" data-action="find-previous" title="${t('Kết quả trước')}">&#8593;</button><button type="button" data-action="find-next" title="${t('Kết quả sau')}">&#8595;</button><button type="button" data-action="close-find" title="${t('Đóng')}">x</button></div>`,
             '  </div>',
-            `<div class="nd-rule-status ${statusClass}" data-role="validation">${escapeHtml(statusText)}</div>`
+            `<div class="nd-rule-status ${statusClass}" data-role="validation">${escapeHtml(t(statusText))}</div>`
         ].join('');
         const textarea = main.querySelector('textarea[name="rule-code"]');
         textarea.addEventListener('scroll', () => syncCodeHighlight(textarea));
@@ -1097,25 +1103,25 @@ cover: '.book-cover img',`
             })
             .slice(0, 30);
         tools.innerHTML = [
-            '<div class="nd-rule-section-title">Template</div>',
+            `<div class="nd-rule-section-title">${t('Template')}</div>`,
             '<div class="nd-rule-snippets">',
             '  <button type="button" data-action="template-selector">Selector</button>',
             '  <button type="button" data-action="template-getchapters">getChapters</button>',
             '  <button type="button" data-action="template-deal">deal</button>',
             '</div>',
-            '<div class="nd-rule-section-title">Chèn nhanh</div>',
-            `<div class="nd-rule-snippets">${SNIPPETS.map((snippet, index) => `<button type="button" data-snippet="${index}" title="${escapeHtml(snippet.desc || snippet.label)}">${escapeHtml(snippet.label)}</button>`).join('')}</div>`,
-            '<div class="nd-rule-section-title">Rule gốc</div>',
-            `<input type="search" name="builtin-search" placeholder="Tìm rule gốc..." value="${escapeHtml(builtInSearch)}">`,
+            `<div class="nd-rule-section-title">${t('Chèn nhanh')}</div>`,
+            `<div class="nd-rule-snippets">${SNIPPETS.map((snippet, index) => `<button type="button" data-snippet="${index}" title="${escapeHtml(t(snippet.desc || snippet.label))}">${escapeHtml(snippet.label)}</button>`).join('')}</div>`,
+            `<div class="nd-rule-section-title">${t('Rule gốc')}</div>`,
+            `<input type="search" name="builtin-search" placeholder="${t('Tìm rule gốc...')}" value="${escapeHtml(builtInSearch)}">`,
             builtIns.length
-                ? `<div class="nd-rule-builtins">${builtIns.map((rule, index) => `<button type="button" data-action="clone-builtin" data-builtin-index="${index}">${escapeHtml(rule.siteName || 'Không tên')}</button>`).join('')}</div>`
-                : '<div class="nd-rule-empty">Không tìm thấy rule gốc.</div>',
-            '<div class="nd-rule-section-title">Dữ liệu</div>',
+                ? `<div class="nd-rule-builtins">${builtIns.map((rule, index) => `<button type="button" data-action="clone-builtin" data-builtin-index="${index}">${escapeHtml(rule.siteName || t('Không tên'))}</button>`).join('')}</div>`
+                : `<div class="nd-rule-empty">${t('Không tìm thấy rule gốc.')}</div>`,
+            `<div class="nd-rule-section-title">${t('Dữ liệu')}</div>`,
             '<div class="nd-rule-snippets">',
-            '  <button type="button" data-action="export-json">Export JSON</button>',
-            '  <button type="button" data-action="import-json">Import JSON</button>',
+            `  <button type="button" data-action="export-json">${t('Export JSON')}</button>`,
+            `  <button type="button" data-action="import-json">${t('Import JSON')}</button>`,
             '</div>',
-            '<div class="nd-rule-help">Autosave lưu draft riêng. <b>Áp dụng</b> mới ghi lại Quy tắc tùy chỉnh để lần reload sau rule được nạp.</div>'
+            `<div class="nd-rule-help">${t('Autosave lưu draft riêng.')} <b>${t('Áp dụng')}</b> ${t('mới ghi lại Quy tắc tùy chỉnh để lần reload sau rule được nạp.')}</div>`
         ].join('');
     }
 
@@ -1515,7 +1521,7 @@ cover: '.book-cover img',`
     function deleteActiveRule() {
         const rule = getActiveRule();
         if (!rule) return;
-        if (!window.confirm(`Xóa rule "${rule.name || 'Rule'}"?`)) return;
+        if (!window.confirm(t('Xóa rule "{0}"?', rule.name || 'Rule'))) return;
         state.rules = state.rules.filter(item => item.id !== rule.id);
         state.activeId = state.rules[0] && state.rules[0].id || '';
         saveState();
@@ -1552,7 +1558,7 @@ cover: '.book-cover img',`
         const failures = validateAllEnabledRules();
         renderAll();
         if (failures.length) {
-            alert(`Chưa áp dụng vì có rule lỗi:\n\n${failures.join('\n\n')}`);
+            alert(`${t('Chưa áp dụng vì có rule lỗi:')}\n\n${failures.join('\n\n')}`);
             return;
         }
         const code = buildCustomizeFromRules(state.rules);
@@ -1563,7 +1569,7 @@ cover: '.book-cover img',`
             });
         }
         saveState('Đã áp dụng');
-        alert('Đã áp dụng Quy tắc tùy chỉnh. Reload trang nếu muốn rule mới nhận ngay từ đầu.');
+        alert(t('Đã áp dụng Quy tắc tùy chỉnh. Reload trang nếu muốn rule mới nhận ngay từ đầu.'));
     }
 
     function replaceActiveCode(code) {
@@ -1572,7 +1578,7 @@ cover: '.book-cover img',`
             createRule(code);
             return;
         }
-        if (rule.code && rule.code.trim() && !window.confirm('Thay code hiện tại bằng template này?')) return;
+        if (rule.code && rule.code.trim() && !window.confirm(t('Thay code hiện tại bằng template này?'))) return;
         rule.code = code;
         rule.name = summarizeRuleNameFromCode(code);
         rule.updatedAt = nowIso();
@@ -1629,17 +1635,17 @@ cover: '.book-cover img',`
     }
 
     function importJson() {
-        const raw = window.prompt('Dán JSON đã export từ Rule Editor:');
+        const raw = window.prompt(t('Dán JSON đã export từ Rule Editor:'));
         if (!raw) return;
         try {
             const imported = JSON.parse(raw);
             const nextState = normalizeState(imported, '');
-            if (!Array.isArray(nextState.rules)) throw new Error('JSON không có rules.');
+            if (!Array.isArray(nextState.rules)) throw new Error(t('JSON không có rules.'));
             state = nextState;
             saveState();
             renderAll();
         } catch (error) {
-            alert(`Import lỗi: ${error.message || error}`);
+            alert(`${t('Import lỗi:')} ${error.message || error}`);
         }
     }
 
@@ -1665,7 +1671,7 @@ cover: '.book-cover img',`
     function flashButton(button, text) {
         if (!button) return;
         const oldText = button.textContent;
-        button.textContent = text;
+        button.textContent = t(text);
         window.setTimeout(() => {
             button.textContent = oldText;
         }, 1200);

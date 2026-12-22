@@ -15,6 +15,14 @@ missing selectors and failed content checks never persist whole error pages.
 DOM fixtures do not replace live checks of book metadata, full catalogs and
 sample pages through Debug Bridge.
 
+`nd-settings-catalog.test.cjs` covers xsw.tw catalog retries (#43), UI locale
+selection, and the optional synopsis in TXT and ZIP.
+
+## Wikidich Autofill
+
+`wikidich-autofill.test.cjs` checks the JJWXC app and HTML metadata paths,
+including partial responses, inline 立意 and an unavailable web page.
+
 ## TM Translate
 
 `tm-selection-ocr.test.cjs` covers selection-only replacement, pointer selection

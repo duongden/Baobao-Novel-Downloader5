@@ -54,8 +54,7 @@
                     : pageNumber(catalogUrl) === 1 ? catalogUrl.href : origin + bookPath + 'page-1.html';
                 const chapters = new Map();
                 const pending = new Map();
-                let pageUrl = firstUrl;
-                while (pageUrl) {
+                const readPage = async (pageUrl) => {
                     const page = pageUrl === currentUrl ? doc : await Rule.helpers.requestDoc(pageUrl);
                     let chapterCount = 0;
                     for (const link of page.querySelectorAll('.chapter li a[href]')) {
@@ -65,7 +64,18 @@
                         const url = origin + chapter.pathname;
                         if (!chapters.has(url)) chapters.set(url, { title: link.textContent.trim() || link.getAttribute('title')?.trim() || '', url });
                     }
-                    if (!chapterCount) throw new Error('xsw.tw: Không tìm thấy chương ở trang mục lục ' + pageUrl);
+                    return chapterCount ? page : null;
+                };
+                let pageUrl = firstUrl;
+                while (pageUrl) {
+                    let page = await readPage(pageUrl);
+                    if (!page) {
+                        // xsw.tw sometimes caches an HTTP 200 "info err." instead of the catalog.
+                        const retry = new URL(pageUrl);
+                        retry.searchParams.set('_nd', Date.now());
+                        page = await readPage(retry.href);
+                    }
+                    if (!page) throw new Error('xsw.tw: Không tìm thấy chương ở trang mục lục ' + pageUrl);
                     const currentNumber = pageNumber(new URL(pageUrl));
                     const pageLinks = page.querySelectorAll('a[href], select option[value]');
                     for (const link of pageLinks) {

@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name        download
-// @version     1.3.3
+// @version     1.3.4
 // @include     *
 // ==/UserScript==
 // TODO: 支持fetch,xhr
@@ -35,14 +35,14 @@
 
         '#gmDownloadDialog>.task>div>[name="status"]{width:32px;}',
         '#gmDownloadDialog>.task>div[status="downloading"]>[name="status"]{width:48px;}',
-        '#gmDownloadDialog>.task>div[status="downloading"]>[name="status"]::before{content:"Đang tải";color:#00f;}',
-        '#gmDownloadDialog>.task>div[status="error"]>[name="status"]::before{content:"Lỗi";color:#f00;}',
-        '#gmDownloadDialog>.task>div[status="timeout"]>[name="status"]::before{content:"Quá giờ";color:#f00;}',
-        '#gmDownloadDialog>.task>div[status="abort"]>[name="status"]::before{content:"Bị hủy";color:#f00;}',
-        '#gmDownloadDialog>.task>div[status="load"]>[name="status"]::before{content:"Hoàn thành";color:#0f0;}',
+        '#gmDownloadDialog>.task>div[status="downloading"]>[name="status"]::before{content:var(--nd-downloading, "Đang tải");color:#00f;}',
+        '#gmDownloadDialog>.task>div[status="error"]>[name="status"]::before{content:var(--nd-error, "Lỗi");color:#f00;}',
+        '#gmDownloadDialog>.task>div[status="timeout"]>[name="status"]::before{content:var(--nd-timeout, "Quá giờ");color:#f00;}',
+        '#gmDownloadDialog>.task>div[status="abort"]>[name="status"]::before{content:var(--nd-abort, "Bị hủy");color:#f00;}',
+        '#gmDownloadDialog>.task>div[status="load"]>[name="status"]::before{content:var(--nd-load, "Hoàn thành");color:#0f0;}',
 
         '#gmDownloadDialog>.task>div[status="downloading"]>[name="abort"]{width:32px;cursor:pointer;}',
-        '#gmDownloadDialog>.task>div[status="downloading"]>[name="abort"]::before{content:"Hủy";color:#f00;}'
+        '#gmDownloadDialog>.task>div[status="downloading"]>[name="abort"]::before{content:var(--nd-cancel, "Hủy");color:#f00;}'
       ].join(''),
       progress: '{order}{title}{progress}{status}{abort}',
       thread: 5,
@@ -192,6 +192,18 @@
       '<div class="task"></div>',
       '<div class="bottom-bar"></div>'
     ].join('');
+    const ui = window.NDNovelDownloaderUI;
+    if (ui?.ndText) {
+      ui.localizeTemplate?.(dialog);
+      const translateStatus = () => {
+        const statuses = { downloading: 'Đang tải', error: 'Lỗi', timeout: 'Quá giờ', abort: 'Bị hủy', load: 'Hoàn thành', cancel: 'Hủy' };
+        for (const [key, text] of Object.entries(statuses)) {
+          dialog.style.setProperty('--nd-' + key, JSON.stringify(ui.ndText(text)));
+        }
+      };
+      dialog.addEventListener('nd-language-change', translateStatus);
+      translateStatus();
+    }
     dialog.addEventListener('click', (e) => {
       // TODO
       const name = e.target.getAttribute('name');
