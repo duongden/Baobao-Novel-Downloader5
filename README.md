@@ -28,7 +28,7 @@ Mã do repo phát triển dùng [AGPL-3.0-only](LICENSE). Mã và thư viện b�
     *   Greasemonkey (Chủ yếu cho Firefox phiên bản cũ hơn)
     *   [ScriptCat](https://scriptcat.org/) (Đã dùng thử, khá mượt nhưng chưa hỗ trợ :>)
 2.  **Cài đặt script:** Nhấn vào link sau và làm theo hướng dẫn của trình quản lý userscript:
-    *   **[Cài đặt novelDownloaderVietSub (v3.5.448.25)](https://raw.githubusercontent.com/BaoBao666888/Novel-Downloader5/main/novelDownloaderVietSub.user.js)**
+    *   **[Cài đặt novelDownloaderVietSub (v3.5.448.26)](https://raw.githubusercontent.com/BaoBao666888/Novel-Downloader5/main/novelDownloaderVietSub.user.js)**
 
 ## Hướng dẫn sử dụng
 
@@ -39,6 +39,7 @@ Mã do repo phát triển dùng [AGPL-3.0-only](LICENSE). Mã và thư viện b�
     *   **Cách 3:** Nhấp vào biểu tượng của trình quản lý userscript (ví dụ: Tampermonkey) trên thanh công cụ trình duyệt, tìm đến `novelDownloaderVietSub` và chọn "Download Novel".
     *   *(Lưu ý: Xem phần "Vấn đề đã biết" nếu gặp khó khăn khi mở bảng điều khiển).*
 3.  **Kiểm tra thông tin:** Script sẽ cố gắng tự động lấy thông tin truyện (tên, tác giả, bìa, tóm tắt) nếu rule cho trang đó hỗ trợ. Ô `Tóm tắt` là vùng nhiều dòng để bạn xem và chỉnh đúng bố cục xuống dòng. Dùng `Lấy lại info` hoặc `Lấy lại DS chương` khi cần gọi lại rule mà không đóng UI. Nút `Yêu cầu rule` mở form tạo sẵn GitHub issue. Bạn vẫn cần kiểm tra và tự nhấn `Create issue` trên GitHub.
+    *   Trên **WikiCV**, script lấy bản convert tiếng Việt. Chủ truyện và đồng quản lý có thể chọn **Bản convert tiếng Việt** hoặc **Raw tiếng Trung**. Nếu có nhiều bộ name, chọn tối đa 3 bộ cho bản convert. Bấm **Lấy lại DS chương** để đổi lựa chọn. Sau khi cập nhật từ bản cũ, hãy tải lại EPUB và mở file mới.
 4.  **Cấu hình (Tùy chọn):** Điều chỉnh các tùy chọn tải xuống như định dạng file, số luồng, thời gian chờ, có tải chương VIP hay không, v.v.
     *   Trong **Hiển thị → Ngôn ngữ giao diện**, chọn Tiếng Việt, 中文, English hoặc Tự động. Script ưu tiên ngôn ngữ được hỗ trợ đầu tiên của trình duyệt và dùng tiếng Việt nếu không khớp. Mục này độc lập với chuyển đổi chữ Giản thể/Phồn thể.
     *   Bỏ chọn **Kèm văn án trong TXT và ZIP** để bỏ phần giới thiệu khỏi TXT và file thông tin trong ZIP. Văn án trong EPUB và ô tóm tắt vẫn được giữ. Script ghi nhớ cả hai lựa chọn.

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-14",
+  "updatedAt": "2026-12-24",
   "source": "src/rules/special",
   "sites": [
     {
@@ -346,12 +346,12 @@
       ]
     },
     {
-      "name": "TruyenWikiDich",
-      "ruleName": "TruyenWikiDich",
+      "name": "WikiCV (Convert / Raw)",
+      "ruleName": "WikiCV (Convert / Raw)",
       "file": "src/rules/special/0037-wikicv-net.rule.js",
       "kind": "special",
       "domains": [
-        "wikicv.net"
+        "wikicv.org"
       ]
     },
     {

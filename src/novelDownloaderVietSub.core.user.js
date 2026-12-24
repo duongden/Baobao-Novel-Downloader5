@@ -2,7 +2,7 @@
 // ==UserScript==
 // @name        novelDownloaderVietSub
 // @description Menu Download Novel hoặc nhấp đúp vào cạnh trái của trang để hiển thị bảng điều khiển
-// @version     3.5.448.25
+// @version     3.5.448.26
 // @author      dodying | BaoBao
 // @namespace   https://github.com/BaoBao666888/Novel-Downloader5
 // @supportURL  https://github.com/BaoBao666888/Novel-Downloader5/issues
@@ -212,7 +212,7 @@ function decryptDES(encrypted, key, iv) {
     // ============================================================================
 
     function getNovelDownloaderScriptVersion() {
-        return GM_info && GM_info.script && GM_info.script.version ? GM_info.script.version : '3.5.448.25';
+        return GM_info && GM_info.script && GM_info.script.version ? GM_info.script.version : '3.5.448.26';
     }
 
     function docList(items) {
@@ -301,14 +301,20 @@ function decryptDES(encrypted, key, iv) {
 
     function getNovelDownloaderChangelogHtml() {
         const changes = {
+            vi: 'WikiCV tải bản convert tiếng Việt và đọc đúng dấu trên Safari. Người quản lý truyện có thể chọn raw tiếng Trung (#44, #45).',
+            en: 'WikiCV now downloads the Vietnamese version and reads UTF-8 on Safari. Book managers can choose the Chinese original (#44, #45).',
+            zh: 'WikiCV 默认下载越南语译文，修复 Safari 乱码。作品管理员可选择中文原文 (#44, #45)。'
+        };
+        const previous = {
             vi: 'Sửa lỗi trang mục lục trống trên xsw.tw (#43). Thêm lựa chọn ngôn ngữ giao diện và văn án cho TXT/ZIP trong phần Hiển thị.',
             en: 'Fixed empty xsw.tw catalog pages (#43). Choose the interface language and whether TXT/ZIP include the synopsis under More settings.',
             zh: '修复 xsw.tw 目录页为空的问题 (#43)。更多设置中可选择界面语言和 TXT/ZIP 是否包含简介。'
         };
         const latest = `<h3>v${ndEscapeHtml(getNovelDownloaderScriptVersion())}</h3>${docList([changes[uiLanguage]])}`;
-        if (uiLanguage !== 'vi') return latest;
+        const lastVersion = `<h3>v3.5.448.25</h3>${docList([previous[uiLanguage]])}`;
+        if (uiLanguage !== 'vi') return latest + lastVersion;
         return [
-            latest,
+            latest, lastVersion,
             '<h3>v3.5.448.21</h3>',
             docList([
                 'Sửa tải truyện trên <b>52书库</b> và thêm tên miền <b>256wx.org</b> cho <b>256文学</b>. Cập nhật thông tin truyện, mục lục và vùng nội dung theo bố cục hiện tại (<b>#32</b>).',
@@ -1509,6 +1515,7 @@ function decryptDES(encrypted, key, iv) {
     *   volume?:     string;
     *   document?:   string;
     *   contentRaw?: string;
+    *   contentVariant?: string;
     *   content?:    string;
     * }
   */
@@ -1902,6 +1909,17 @@ function decryptDES(encrypted, key, iv) {
         ["Lỗi khi chọn thư mục:", ["Could not select folder:", "选择目录出错："]],
         ["Trang web được bảo vệ bởi Cloudflare. Một cửa sổ nhỏ sẽ được mở để xác thực. Vui lòng không đóng nó cho đến khi hoàn tất.", ["Keep the Cloudflare verification window open until verification is complete.", "请保持 Cloudflare 验证窗口开启，直至验证完成。"]],
         ["Vui lòng cho phép trang web này mở cửa sổ Pop-up để có thể vượt qua lớp bảo vệ!", ["Allow pop-ups for this site to complete verification.", "请允许此网站弹窗以完成验证。"]],
+        ["Chọn dữ liệu tải từ WikiCV", ["WikiCV download options", "WikiCV 下载选项"]],
+        ["Bạn quản lý truyện này. Bạn muốn tải bản nào?", ["You manage this book. Which version would you like to download?", "您管理此书。要下载哪个版本？"]],
+        ["Bản convert tiếng Việt", ["Vietnamese translation", "越南语译文"]],
+        ["Raw tiếng Trung", ["Chinese original", "中文原文"]],
+        ["Chọn bộ name WikiCV", ["Choose WikiCV name lists", "选择 WikiCV 名称表"]],
+        ["Chọn từ 1 đến {0} bộ name cho bản convert.", ["Select 1 to {0} name lists for the translation.", "请选择 1 至 {0} 个译名表。"]],
+        ["Đã chọn {0}/{1} bộ name.", ["Selected {0}/{1} name lists.", "已选 {0}/{1} 个译名表。"]],
+        ["Không tìm thấy bản convert WikiCV.", ["WikiCV translation unavailable.", "未找到 WikiCV 译文。"]],
+        ["Hãy lấy lại danh sách chương WikiCV.", ["Refresh the WikiCV chapter list.", "请刷新 WikiCV 章节列表。"]],
+        ["WikiCV đã hết lượt truy cập. Hãy thử lại sau.", ["WikiCV access limit reached. Please try again later.", "已达 WikiCV 访问上限，请稍后再试。"]],
+        ["Bỏ qua dữ liệu tải dở vì khác bản truyện.", ["Skipped saved progress for a different book version.", "已跳过其他版本的下载进度。"]],
     ]);
     let uiLanguage = resolveUiLanguage(Config.uiLanguage);
 
@@ -2841,7 +2859,7 @@ function decryptDES(encrypted, key, iv) {
         url: [/(index|0|list|default)\.(s?html?|php)$/i],
         chapterUrl: [/\d+\/\d+\.(s?html?|php)$/i],
 
-        // ?infoPage: 选择器 或 async (doc)=>url
+        // ?infoPage: 选择器 或 async (doc)=>url|Document
         //  如果存在infoPage，则基本信息（title,writer,intro,cover）从infoPage页面获取
         //  当infoPage与当前页相同时，直接从当前页获取（极少数情况）
 
@@ -2903,7 +2921,7 @@ function decryptDES(encrypted, key, iv) {
             '[id*="list"] dl',
             '[id*="chapter"] a', '[class*="chapter"] a',
         ].join(','),
-        // vipChapter:选择器 或 async (doc)=>url[]或{url,title}[]
+        // vipChapter:选择器 或 async (doc)=>url|Document[]或{url,title}[]
 
         // volume:
         //  选择器/async (doc)=>elem[]；原理 $(chaptes).add(volumes);
@@ -2950,7 +2968,7 @@ function decryptDES(encrypted, key, iv) {
         // ?contentReplace:[[find,replace]]
         //   如果有图片，请不要移除图片元素
 
-        // ?chapterPrev,chapterNext:选择器 或 async (doc)=>url
+        // ?chapterPrev,chapterNext:选择器 或 async (doc)=>url|Document
         chapterPrev: 'a[rel="prev"],a:regexp("[上前]一?[章页话集节卷篇]+"),#prevUrl',
         chapterNext: 'a[rel="next"],a:regexp("[下后]一?[章页话集节卷篇]+"),#nextUrl',
         // ?ignoreUrl:url[] 忽略的网站（用于过滤chapterPrev,chapterNext）
@@ -3370,7 +3388,12 @@ function decryptDES(encrypted, key, iv) {
         }
     }
 
-    async function findDownloadResumeCandidateForCurrentPage() {
+    // Different editions can share every chapter URL. Older saves have no variant.
+    function matchesContentVariant(savedChapters, variant) {
+        return savedChapters.every(chapter => chapter?.contentVariant === variant);
+    }
+
+    async function findDownloadResumeCandidateForCurrentPage(variant) {
         if (!TaskManager || typeof TaskManager.getState !== 'function' || typeof TaskManager.getResumeData !== 'function') return null;
         let state;
         try {
@@ -3398,7 +3421,7 @@ function decryptDES(encrypted, key, iv) {
                 continue;
             }
             const savedChapters = Array.isArray(data && data.chapters) ? data.chapters : [];
-            if (!data || !savedChapters.length) continue;
+            if (!data || !savedChapters.length || !matchesContentVariant(savedChapters, variant)) continue;
             const dataUrls = [
                 task.sourceUrl,
                 data.sourceUrl,
@@ -4097,7 +4120,9 @@ function decryptDES(encrypted, key, iv) {
                 Storage.book.chapters = container.find('[name="limit"]>[name="batch"]').val().split('\n').filter((i) => i)
                     .map((i) => {
                         const url = new URL(i, window.location.href).href;
-                        return chaptersDownloaded.find((i) => i.url === url) || { url };
+                        return chaptersDownloaded.find((i) => i.url === url)
+                            || (chapters[0]?.contentVariant && chapters.find(i => i.url === url))
+                            || { url };
                     });
             }
             chaptersArr = Storage.book.chapters.map((i) => i.url);
@@ -4896,7 +4921,10 @@ function decryptDES(encrypted, key, iv) {
                             chapter.content = '';
                             chapter.document = '';
                             await recordDownloadManagerError(chapter, error, 'deal');
-                            if (error && error.ndVerificationCancelled) {
+                            if (error?.ndAccessLimit) {
+                                downloadManagerCancelled = true;
+                                ndShowToast(error.message, 'warning', 10000);
+                            } else if (error && error.ndVerificationCancelled) {
                                 downloadManagerCancelled = true;
                                 console.warn('Đã dừng tải vì user hủy hoặc chưa vượt qua mã xác minh.');
                             }
@@ -5208,7 +5236,7 @@ function decryptDES(encrypted, key, iv) {
             let infoPage = await getFromRule(Storage.rule.infoPage, { attr: 'href' }, [], null);
             if (infoPage === window.location.href) {
                 infoPage = null;
-            } else if (infoPage) {
+            } else if (infoPage && infoPage.nodeType !== Node.DOCUMENT_NODE) {
                 infoPage = new URL(infoPage, window.location.href).href;
                 try {
                     const selector = typeof Storage.rule.title === 'string' ? Storage.rule.title : 'body';
@@ -5301,7 +5329,13 @@ function decryptDES(encrypted, key, iv) {
         };
 
         await loadBookInfo();
-        ({ chapters, vipChapters } = await loadChapterList());
+        try {
+            ({ chapters, vipChapters } = await loadChapterList());
+        } catch (error) {
+            if (!error?.ndSelectionCancelled) throw error;
+            container.find('[name="exit"]').trigger('click');
+            return;
+        }
 
         const normalizeChapterUrlKey = (url) => {
             const value = String(url || '').trim();
@@ -5343,6 +5377,7 @@ function decryptDES(encrypted, key, iv) {
                 await action();
                 ndShowToast(ndText(successText), 'success', 2500);
             } catch (error) {
+                if (error?.ndSelectionCancelled) return;
                 console.error(`[ND] ${originalText} thất bại:`, error);
                 ndShowToast(ndText('{0} thất bại: {1}', originalText, error && error.message ? error.message : error), 'error', 4500);
             } finally {
@@ -5367,9 +5402,14 @@ function decryptDES(encrypted, key, iv) {
                 const previousChapters = chapters.slice();
                 const previousByUrl = new Map(previousChapters.map((chapter) => [normalizeChapterUrlKey(chapter && chapter.url), chapter]));
                 const refreshed = await loadChapterList();
+                if (previousChapters[0]?.contentVariant !== refreshed.chapters[0]?.contentVariant) {
+                    pendingResumeData = null;
+                    pendingResumeTaskId = null;
+                }
                 chapters = refreshed.chapters.map((chapter) => {
                     const previous = previousByUrl.get(normalizeChapterUrlKey(chapter && chapter.url));
-                    return previous ? Object.assign({}, previous, chapter) : chapter;
+                    return previous && previous.contentVariant === chapter.contentVariant
+                        ? Object.assign({}, previous, chapter) : chapter;
                 });
                 vipChapters = refreshed.vipChapters;
                 chaptersDownloaded.splice(0, chaptersDownloaded.length, ...chapters.filter((chapter) => chapter && (chapter.contentRaw || chapter.content)));
@@ -5380,7 +5420,7 @@ function decryptDES(encrypted, key, iv) {
         );
 
         if (!pendingResumeData && !pendingResumeTaskId && !options.resumeRequest) {
-            const resumeCandidate = await findDownloadResumeCandidateForCurrentPage();
+            const resumeCandidate = await findDownloadResumeCandidateForCurrentPage(chapters[0]?.contentVariant);
             if (resumeCandidate) {
                 const shouldUseResume = await requestNovelDownloaderResumeChoice(resumeCandidate);
                 if (shouldUseResume) {
@@ -5396,7 +5436,11 @@ function decryptDES(encrypted, key, iv) {
         if (pendingResumeData && Array.isArray(pendingResumeData.chapters) && pendingResumeData.chapters.length) {
             const resumeSourceUrl = normalizeDownloadResumeUrl(pendingResumeData.sourceUrl || (options.resumeRequest && options.resumeRequest.task && options.resumeRequest.task.sourceUrl));
             const currentResumeUrl = normalizeDownloadResumeUrl(window.location.href);
-            if (resumeSourceUrl && resumeSourceUrl !== currentResumeUrl) {
+            if (!matchesContentVariant(pendingResumeData.chapters, chapters[0]?.contentVariant)) {
+                ndShowToast(ndText('Bỏ qua dữ liệu tải dở vì khác bản truyện.'), 'warning', 3500);
+                pendingResumeData = null;
+                pendingResumeTaskId = null;
+            } else if (resumeSourceUrl && resumeSourceUrl !== currentResumeUrl) {
                 console.warn(`[ND] Bỏ qua dữ liệu tải dở vì URL nguồn không khớp. saved=${resumeSourceUrl}, current=${currentResumeUrl}`);
                 ndShowToast(ndText('Bỏ qua dữ liệu tải dở vì không cùng URL truyện.'), 'warning', 3500);
                 pendingResumeData = null;
