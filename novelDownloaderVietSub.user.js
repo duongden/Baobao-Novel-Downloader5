@@ -2,7 +2,7 @@
 // ==UserScript==
 // @name        novelDownloaderVietSub
 // @description Menu Download Novel hoặc nhấp đúp vào cạnh trái của trang để hiển thị bảng điều khiển
-// @version     3.5.448.26
+// @version     3.5.448.27
 // @author      dodying | BaoBao
 // @namespace   https://github.com/BaoBao666888/Novel-Downloader5
 // @supportURL  https://github.com/BaoBao666888/Novel-Downloader5/issues
@@ -212,7 +212,7 @@ function decryptDES(encrypted, key, iv) {
     // ============================================================================
 
     function getNovelDownloaderScriptVersion() {
-        return GM_info && GM_info.script && GM_info.script.version ? GM_info.script.version : '3.5.448.26';
+        return GM_info && GM_info.script && GM_info.script.version ? GM_info.script.version : '3.5.448.27';
     }
 
     function docList(items) {
@@ -301,6 +301,11 @@ function decryptDES(encrypted, key, iv) {
 
     function getNovelDownloaderChangelogHtml() {
         const changes = {
+            vi: 'Sửa liên kết chương trong mục lục EPUB 2 và 3 (#45). Hãy tải lại EPUB để dùng mục lục mới.',
+            en: 'Fixed chapter links in EPUB 2 and 3 tables of contents (#45). Download the EPUB again to get the corrected links.',
+            zh: '修复 EPUB 2 和 3 目录中的章节链接 (#45)。请重新下载 EPUB 文件。'
+        };
+        const wikiChanges = {
             vi: 'WikiCV tải bản convert tiếng Việt và đọc đúng dấu trên Safari. Người quản lý truyện có thể chọn raw tiếng Trung (#44, #45).',
             en: 'WikiCV now downloads the Vietnamese version and reads UTF-8 on Safari. Book managers can choose the Chinese original (#44, #45).',
             zh: 'WikiCV 默认下载越南语译文，修复 Safari 乱码。作品管理员可选择中文原文 (#44, #45)。'
@@ -311,10 +316,11 @@ function decryptDES(encrypted, key, iv) {
             zh: '修复 xsw.tw 目录页为空的问题 (#43)。更多设置中可选择界面语言和 TXT/ZIP 是否包含简介。'
         };
         const latest = `<h3>v${ndEscapeHtml(getNovelDownloaderScriptVersion())}</h3>${docList([changes[uiLanguage]])}`;
+        const wikiVersion = `<h3>v3.5.448.26</h3>${docList([wikiChanges[uiLanguage]])}`;
         const lastVersion = `<h3>v3.5.448.25</h3>${docList([previous[uiLanguage]])}`;
-        if (uiLanguage !== 'vi') return latest + lastVersion;
+        if (uiLanguage !== 'vi') return latest + wikiVersion + lastVersion;
         return [
-            latest, lastVersion,
+            latest, wikiVersion, lastVersion,
             '<h3>v3.5.448.21</h3>',
             docList([
                 'Sửa tải truyện trên <b>52书库</b> và thêm tên miền <b>256wx.org</b> cho <b>256文学</b>. Cập nhật thông tin truyện, mục lục và vùng nội dung theo bố cục hiện tại (<b>#32</b>).',
@@ -16154,7 +16160,8 @@ function decryptDES(encrypted, key, iv) {
                 files[`OEBPS/Text/${chapterFile}`] = xhtmlPage(chapterTitle, `<div><h3>${escapeDownloadXml(chapterTitle)}</h3>${serializeEpubFragment(preparedContents[index])}</div>`);
                 chapterManifest.push(`<item id="${chapterId}" href="Text/${chapterFile}" media-type="application/xhtml+xml"/>`);
                 chapterSpine.push(`<itemref idref="${chapterId}"/>`);
-                tocItems.push(`<li><a href="Text/${chapterFile}">${escapeDownloadXml(chapterTitle)}</a></li>`);
+                // toc.xhtml shares the chapter directory. The OPF and NCX are one level above.
+                tocItems.push(`<li><a href="${chapterFile}">${escapeDownloadXml(chapterTitle)}</a></li>`);
                 ncxItems.push(`<navPoint id="nav-${index + ncxChapterStart}" playOrder="${index + ncxChapterStart}"><navLabel><text>${escapeDownloadXml(chapterTitle)}</text></navLabel><content src="Text/${chapterFile}"/></navPoint>`);
             });
 
